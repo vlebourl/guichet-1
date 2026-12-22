@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { arrival, bulk, buy, content, deny, game, lang, money, news, numbers, openForm, projectNow, quote, seen, structure, t, type Bulk, type Item } from '../app';
-import { canPromote, canReform, cerfaGain, derive, gainOf, nextUp, reformMin, visibleServices, type Upcoming } from '../core/engine';
+import { canPromote, canReform, cerfaGain, derive, gainOf, nextUp, visibleServices, type Upcoming } from '../core/engine';
 import { num } from '../core/format';
 import type { RoomId } from '../core/types';
 import { cerfaRise } from './panels/Reform';
@@ -56,7 +56,7 @@ function slot(): { item: Item } | { next: Upcoming } | null {
   const id = arrival.value, project = projectNow();
   if (id) return { item: { kind: 'service', id } };
   if (project) return { item: { kind: 'project', id: project } };
-  const next = nextUp(game(), numbers().income);
+  const next = nextUp(game());
   return next && { next };
 }
 
@@ -109,8 +109,7 @@ function Soon({ next }: { next: Upcoming }) {
   return (
     <li>
       <div class="line soon" style={{ '--v': next.part.toFixed(3) }}>
-        <span class="what"><b>{ui.soon}{lang.value === 'fr' ? '\u00a0' : ''}: {room?.name ?? ui.soonWhat[next.key.split('.')[0]]}</b>{next.level && <span>{ui.soonLevel(...next.level)}</span>}{next.key === 'reform.now' && <span>{ui.reformSoon(money(game().run.earned), money(reformMin(game())))}</span>}</span>
-        {next.wait !== undefined && next.wait > 0 && next.wait < 5400 && <span class="price"><span>{ui.waitFor(next.wait)}</span></span>}
+        <span class="what"><b>{ui.soon}{lang.value === 'fr' ? '\u00a0' : ''}: {room?.name ?? ui.soonWhat[next.key]}</b>{next.level && <span>{ui.soonLevel(...next.level)}</span>}{next.sum && <span>{ui.sumSoon(money(next.sum[0]), money(next.sum[1]))}</span>}</span>
       </div>
     </li>
   );

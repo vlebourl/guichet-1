@@ -42,13 +42,14 @@ describe('first steps', () => {
     expect(E.reveal(s)).toEqual(['agents']);
     expect(E.reveal(s)).toEqual([]);
     expect(E.buyAgent(s)).toBe(true);
+    expect(E.reveal(s)).toEqual([]);
+    s.stats.earned = 60;
     expect(E.reveal(s)).toEqual(['room.guichet', 'equation']);
     expect(E.derive(s).income).toBeCloseTo(0.6);
   });
   it('does not skip the punch line, the first project or the first crack even with unlimited money', () => {
     const s = opening();
-    s.run.money = s.run.earned = 1e15;
-    s.stats.playSeconds = 2000;
+    s.run.money = s.run.earned = s.stats.earned = 1e15;
     expect(E.reveal(s)).toEqual([]);
     expect(E.buyService(s, 'photocopieuse')).toBe(false);
     expect(E.buyService(s, 'guichet', 4)).toBe(true);

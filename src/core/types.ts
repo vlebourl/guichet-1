@@ -47,7 +47,7 @@ export type ProjectId =
   | 'bancs' | 'peage' | 'duplicata' | 'acompte' | 'horloge' | 'majore' | 'moquette'
   | 'salles' | 'recours' | 'minuit' | 'redevance' | 'sieges' | 'retard' | 'infini' | 'eternite' | 'prescription';
 export interface ProjectDef {
-  id: ProjectId; chapter: number; seconds: number; cost: number;
+  id: ProjectId; chapter: number; from: number; cost: number;
   effect: 'fee'|'walk'|'patience'|'corridor'|'keep'|'stamp'|'minutes'|'photo'|'calm'; amount: number;
 }
 export interface LawDef { id: LawId; cost: number; growth: number; max: number; chapter: number }

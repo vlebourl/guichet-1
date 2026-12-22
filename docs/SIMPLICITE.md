@@ -19,6 +19,7 @@ Ce document prime sur DESIGN.md. Origine : retour de joueur. « Trop compliqué,
 7. Une phrase d'aide au plus à l'écran. Pas de tutoriel à étapes : l'écran initial n'offre qu'une action.
 
 ## Déroulé de la première partie (joueur ordinaire)
+Les nouveautés se débloquent à une somme encaissée au total, jamais à l’horloge : mieux jouer fait avancer plus vite. Les durées ci-dessous sont celles constatées, pas des conditions. Une ligne « Bientôt » montre toujours la prochaine et la somme à atteindre.
 | Vers | Ce qui apparaît |
 |---|---|
 | 0 s | TAMPONNER : +1 € par usager |
