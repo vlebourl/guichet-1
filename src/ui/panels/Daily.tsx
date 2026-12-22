@@ -1,11 +1,12 @@
 /** The daily memo: same plan for everyone, one pen, unlimited attempts. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Board, DailyPuzzle, DailyScore } from '../../contracts';
-import { content, game, lang, persist, recordDaily, sfx, t } from '../../app';
+import type { DailyPuzzle, DailyScore } from '../../contracts';
+import { content, game, lang, onFrame, persist, recordDaily, sfx, t } from '../../app';
 import { derive, newGame, simulateRoute } from '../../core/engine';
 import type { Derived, GameState } from '../../core/types';
 import { createBoard, medal, puzzleFor, scoreDaily, shareText, solveDaily } from '../modules';
 import { Stamp } from '../kit';
+import { PlanGrid } from '../PlanGrid';
 
 /** Chapter with the same number of rows and no pillar, so the board lays out the puzzle grid as is. */
 const FACADE_CHAPTER = 2;
@@ -33,7 +34,7 @@ function facade(p: DailyPuzzle): { state: GameState; derived: (route: number[]) 
 const minutes = (n: number) => `${Math.round(n).toLocaleString(lang.value)} min`;
 
 export function DailyPanel() {
-  const ui = t(), canvas = useRef<HTMLCanvasElement>(null), board = useRef<Board | null>(null);
+  const ui = t(), canvas = useRef<HTMLCanvasElement>(null), board = useRef<ReturnType<typeof createBoard> | null>(null);
   const p = useMemo(() => puzzleFor(new Date()), []);
   const record = game().daily.find((x) => x.date === p.date);
   const [route, setRoute] = useState<number[]>(record?.route ?? []);
@@ -64,14 +65,9 @@ export function DailyPanel() {
     b.resize();
     const ro = new ResizeObserver(() => b.resize());
     ro.observe(canvas.current!);
-    let id = 0, last = performance.now();
-    const loop = (now: number) => {
-      b.frame(Math.min(0.25, Math.max(0, (now - last) / 1000)), now);
-      last = now; id = requestAnimationFrame(loop);
-    };
-    id = requestAnimationFrame(loop);
+    const stop = onFrame(b.frame);
     const think = best.has(p.date) ? 0 : window.setTimeout(() => { const m = solveDaily(p).minutes; best.set(p.date, m); setMinister(m); }, 250);
-    return () => { cancelAnimationFrame(id); clearTimeout(think); ro.disconnect(); b.destroy(); };
+    return () => { stop(); clearTimeout(think); ro.disconnect(); b.destroy(); };
   }, []);
 
   // The record waits for the Minister, whose score decides the medal.
@@ -99,26 +95,31 @@ export function DailyPanel() {
   const status = !score ? ui.dailyEmpty : !score.survived ? ui.dailyCracked
     : minister === null ? ui.dailyThinking : `${ui.dailySteps(route.length, p.maxRoute)} · ${ui.patience} ${left}/${p.patience}`;
   return (
-    <>
+    <div class="daily">
       <dl class="trio frame">
         <div><dt>{ui.dailyCurrent}</dt><dd class={score && !score.survived ? 'red' : undefined}>{score ? minutes(score.minutes) : '—'}</dd></div>
         <div><dt>{ui.dailyBest}</dt><dd>{top ? minutes(top) : '—'}</dd></div>
         <div><dt>{ui.dailyMinister}</dt><dd>{minister === null ? '…' : minutes(minister)}</dd></div>
       </dl>
       <p class={`dailystatus${score && !score.survived ? ' tag' : ''}`} role="status">{status}</p>
-      <div class="dailyplan"><canvas ref={canvas} role="img" aria-label={ui.dailyNo(p.number)} /></div>
+      <details class="dailyrule">
+        <summary><span><b>{ui.dailyRule}</b> · {rule.name}</span></summary>
+        <div><p>{rule.rule}</p><p>{ui.dailyIntro(p.maxRoute)}</p></div>
+      </details>
+      <div class="dailyplan">
+        <canvas ref={canvas} aria-hidden="true" />
+        <PlanGrid id="daily" canvas={canvas} label={ui.dailyNo(p.number)} help={ui.grid.helpDaily} rows={p.ctx.rows} grid={p.ctx.grid} blocked={p.ctx.blocked} route={route}
+          onUse={(tile) => board.current?.activate(tile) ?? false}
+          onUndo={() => { if (!route.length) return false; show(route.slice(0, -1)); sfx('undo'); return true; }} />
+      </div>
       <div class="buys">
         <button type="button" class="buy" aria-disabled={rank === null} onClick={share}>{shared === 'copied' ? ui.dailyCopied : ui.dailyShare}</button>
         {route.length > 0 && <button type="button" class="buy ghost" onClick={() => { show([]); sfx('undo'); }}>{ui.dailyClear}</button>}
         {kept && kept.route.join() !== route.join() && <button type="button" class="buy ghost" onClick={() => show(kept.route)}>{ui.dailyReplay}</button>}
       </div>
-      {shared === 'failed' && <p class="error" role="alert">{ui.dailyCopyFailed}</p>}
+      <p class="error" role="alert" hidden={shared !== 'failed'}>{shared === 'failed' && ui.dailyCopyFailed}</p>
       <div class="verdict"><h3>{ui.dailyMedal}</h3>{rank !== null ? <Stamp key={rank} text={ui.medals[rank]} slam /> : <span class="fine">{ui.dailyNone}</span>}</div>
-      <section class="box frame">
-        <h3>{ui.dailyNo(p.number)}</h3>
-        <p>{ui.dailyIntro(p.maxRoute)}</p>
-        <p><b>{ui.dailyRule}</b> · {rule.name}. {rule.rule}</p>
-      </section>
-    </>
+      <p class="fine">{ui.dailyNo(p.number)}</p>
+    </div>
   );
 }

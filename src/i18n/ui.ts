@@ -226,7 +226,41 @@ const fr = {
     export: 'Copier ma sauvegarde', exported: 'Sauvegarde copiée', exportField: 'Code de sauvegarde',
     importField: 'Coller un code de sauvegarde', import: 'Remplacer ma partie par ce code', importConfirm: 'Confirmer le remplacement',
     importBad: 'Code illisible. Vérifiez qu’il est complet, de « G1- » jusqu’au dernier caractère.', importOk: 'Partie restaurée',
+    importUnsaved: 'Partie ouverte, mais cet appareil refuse de l’enregistrer. Gardez votre code.',
     reset: 'Tout effacer', resetConfirm: 'Confirmer : effacer la partie',
+  },
+  alert: {
+    failed: 'Partie non enregistrée : cet appareil refuse.', copy: 'Copier',
+    restored: 'Dernière sauvegarde abîmée : la copie précédente a pris le relais.', ok: 'Vu',
+  },
+
+  // tabs of the browser, damaged saves
+  elsewhere: {
+    title: 'Ce dossier est déjà ouvert à un autre guichet',
+    body: 'La partie continue dans un autre onglet ou une autre fenêtre. Ici, rien n’est enregistré.',
+    take: 'Reprendre ici',
+    note: 'L’autre guichet enregistrera la partie, puis fermera.',
+  },
+  damaged: {
+    title: 'Dossier illisible',
+    corrupt: 'La sauvegarde de cet appareil est abîmée et aucune copie de secours n’a pu être lue.',
+    newer: 'Cette sauvegarde vient d’une version plus récente du jeu. Fermez tous ses onglets, puis rouvrez-le.',
+    kept: 'L’original n’a pas été touché. Rien ne sera enregistré par-dessus sans votre accord.',
+    copy: 'Copier l’original', copied: 'Original copié', field: 'Contenu de la sauvegarde',
+    retry: 'Réessayer', still: 'Toujours illisible.',
+    restart: 'Recommencer une partie', confirm: 'Confirmer : repartir de zéro',
+  },
+
+  // plan for the keyboard and screen readers
+  grid: {
+    help: 'Flèches pour changer de case, Entrée pour utiliser l’outil, retour arrière pour retirer la dernière étape, I pour ouvrir la fiche du service.',
+    helpDaily: 'Flèches pour changer de case, Entrée pour ajouter une étape, retour arrière pour retirer la dernière.',
+    cell: (n: number, row: number, col: number, what: string) => `Case ${n}, rangée ${row}, colonne ${col} : ${what}`,
+    free: 'libre', pillar: 'pilier', offRoute: 'hors parcours',
+    steps: (list: number[]) => `étape${s(list.length)} ${list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list[list.length - 1]}` : list[0]}`,
+    done: (what: string) => `Fait. ${what}`,
+    refused: (what: string) => `Impossible. ${what}`,
+    undone: (n: number) => (n ? `Étape retirée, il en reste ${n}.` : 'Parcours vide.'),
   },
   credits: [
     'Guichet 1. Jeu gratuit, sans publicité, sans achat, sans compte et sans collecte de données.',
@@ -466,7 +500,39 @@ const en: UiStrings = {
     export: 'Copy my saved game', exported: 'Saved game copied', exportField: 'Save code',
     importField: 'Paste a save code', import: 'Replace my game with this code', importConfirm: 'Confirm replacement',
     importBad: 'Unreadable code. Check that it is complete, from “G1-” to the last character.', importOk: 'Game restored',
+    importUnsaved: 'Game opened, but this device refuses to save it. Keep your code.',
     reset: 'Erase everything', resetConfirm: 'Confirm: erase the game',
+  },
+  alert: {
+    failed: 'Game not saved: this device refuses.', copy: 'Copy',
+    restored: 'The last save was damaged: the previous copy took over.', ok: 'Noted',
+  },
+
+  elsewhere: {
+    title: 'This file is already open at another counter',
+    body: 'The game goes on in another tab or window. Nothing is saved here.',
+    take: 'Take over here',
+    note: 'The other counter will save the game, then close.',
+  },
+  damaged: {
+    title: 'Unreadable file',
+    corrupt: 'The save on this device is damaged and no backup could be read.',
+    newer: 'This save comes from a newer version of the game. Close all its tabs, then open it again.',
+    kept: 'The original has not been touched. Nothing will be saved over it without your consent.',
+    copy: 'Copy the original', copied: 'Original copied', field: 'Contents of the save',
+    retry: 'Try again', still: 'Still unreadable.',
+    restart: 'Start a new game', confirm: 'Confirm: start from nothing',
+  },
+
+  grid: {
+    help: 'Arrow keys to change square, Enter to use the tool, Backspace to take back the last step, I to open the office sheet.',
+    helpDaily: 'Arrow keys to change square, Enter to add a step, Backspace to take back the last one.',
+    cell: (n, row, col, what) => `Square ${n}, row ${row}, column ${col}: ${what}`,
+    free: 'free', pillar: 'pillar', offRoute: 'off the route',
+    steps: (list) => `step${es(list.length)} ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]}`,
+    done: (what) => `Done. ${what}`,
+    refused: (what) => `Not possible. ${what}`,
+    undone: (n) => (n ? `Step removed, ${n} left.` : 'Empty route.'),
   },
   credits: [
     'Guichet 1. A free game with no ads, no purchases, no account and no data collection.',

@@ -76,15 +76,6 @@ export function parseSave(json: string, now: number): GameState | null {
   s.run.route = cleanRoute(s, tiles(r.route, size));
   return s;
 }
-export function load(now: number): GameState | null {
-  const j = localStorage.getItem(SAVE_KEY);
-  return j ? parseSave(j, now) : null;
-}
-/** lastSeen never goes backwards, so moving the clock back and forth cannot pay twice. */
-export function save(s: GameState, now: number): void {
-  s.lastSeen = Math.max(s.lastSeen, now);
-  localStorage.setItem(SAVE_KEY, JSON.stringify(s));
-}
 export const exportCode = (s: GameState) => 'G1-' + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 /** An imported code earns no offline time: it restarts from now. */
 export function importCode(code: string, now: number): GameState | null {

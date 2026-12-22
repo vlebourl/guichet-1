@@ -8,6 +8,5 @@ import { start } from './app';
 import { registerPwa } from './pwa';
 import { App } from './ui/App';
 
-start();
-render(<App />, document.getElementById('app')!);
+void start().finally(() => render(<App />, document.getElementById('app')!));
 registerPwa();

@@ -1,9 +1,7 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { applyOffline, buyRoom, derive, levelCost, newGame, setRoute } from '../src/core/engine';
-import { exportCode, importCode, load, parseSave, save } from '../src/core/save';
+import { expect, it } from 'vitest';
+import { applyOffline, derive, levelCost, newGame } from '../src/core/engine';
+import { exportCode, importCode, parseSave } from '../src/core/save';
 import { SAVE_VERSION } from '../src/core/content';
-
-afterEach(() => vi.unstubAllGlobals());
 
 it('round trips a Unicode code including daily drawings and constants, without offline rewards', () => {
   const s = newGame(10);
@@ -57,15 +55,4 @@ it('bounds all multipliers and prices for extreme imports', () => {
   )!;
   const d = derive(s);
   for (const x of [s.run.money, d.income, d.minutesPerSec, levelCost(s, 'temps')]) expect(Number.isFinite(x)).toBe(true);
-});
-it('saves without moving the clock backwards', () => {
-  const data = new Map<string, string>();
-  vi.stubGlobal('localStorage', { getItem: data.get.bind(data), setItem: data.set.bind(data) });
-  const s = newGame(120000);
-  buyRoom(s, 'guichet', 0);
-  setRoute(s, [0]);
-  save(s, 1);
-  const loaded = load(120000)!;
-  expect(loaded).toEqual(s);
-  expect(applyOffline(loaded, 120000)).toBeNull();
 });

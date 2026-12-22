@@ -1,4 +1,5 @@
 import { ROOMS } from '../core/content';
+import type { RoomId } from '../core/types';
 import type { BoardHost, Tool } from '../contracts';
 import { penTile, tileAt, type Layout } from './layout';
 import type { Geo } from './route';
@@ -23,7 +24,7 @@ const HOLD = 0.45;
 
 export class Gestures {
   hand: Hand = { mode: 'none', x: 0, y: 0, over: false, touch: false, tile: -1, from: -1, draft: null, draftVersion: 0, dry: 0 };
-  private id = -1; private x0 = 0; private y0 = 0; private held = 0; private inside = -1; private px = 0; private py = 0; private before: number[] = [];
+  private id = -1; private x0 = 0; private y0 = 0; private held = 0; private inside = -1; private px = 0; private py = 0;
   private ac = new AbortController();
 
   constructor(private cv: HTMLCanvasElement, private host: BoardHost, private k: GestureHooks) {
@@ -32,14 +33,44 @@ export class Gestures {
     cv.addEventListener('pointermove', (e) => this.move(e), o);
     cv.addEventListener('pointerup', (e) => this.up(e, false), o);
     cv.addEventListener('pointercancel', (e) => this.up(e, true), o);
+    // Fires after a normal release too, when `id` is already cleared.
+    cv.addEventListener('lostpointercapture', (e) => this.up(e, true), o);
     cv.addEventListener('pointerleave', (e) => { if (e.pointerId !== this.id) this.hand.over = false; }, o);
     cv.addEventListener('contextmenu', (e) => e.preventDefault(), o);
   }
   destroy(): void { this.ac.abort(); }
+  /** Interrupted: an unfinished drawing is dropped and the route in force is given back. */
   reset(): void {
-    const h = this.hand;
-    if (h.mode === 'trace' && h.draft) { const d = h.draft.length ? h.draft : this.before; h.draft = null; this.host.onRoute(d, true); }
+    const h = this.hand, drawing = h.mode === 'trace';
     h.mode = 'none'; h.draft = null; this.id = -1;
+    if (drawing) this.host.onRoute(this.host.state().run.route.slice(), true);
+  }
+  /** Keyboard and screen reader: the current tool applied to one tile. */
+  activate(t: number): boolean {
+    const tool = this.k.tool(), id = this.room(t), { host } = this;
+    if (this.hand.mode !== 'none') return false;
+    if (tool.kind === 'place') return this.build(t, tool.room);
+    if (tool.kind === 'sell') return this.raze(t);
+    const { route } = host.state().run;
+    if (tool.kind === 'stamp') {
+      if (!id) { this.k.refused(t); return false; }
+      if (route.includes(t)) this.k.stamped(t); else host.onInspect(t);
+      return true;
+    }
+    if (!id || ROOMS[id].passive || route[route.length - 1] === t || route.length >= host.derived().maxRoute) { this.k.refused(t); return false; }
+    host.sfx('step', (route.length + 1) / host.derived().maxRoute);
+    host.onRoute([...route, t], true);
+    return true;
+  }
+  private build(t: number, room: RoomId): boolean {
+    if (this.room(t) || !this.host.onPlace(t, room)) { this.k.refused(t); return false; }
+    this.host.sfx('place'); this.k.placed(t);
+    return true;
+  }
+  private raze(t: number): boolean {
+    if (!this.room(t) || !this.k.sold(t, () => this.host.onSell(t))) { this.k.refused(t); return false; }
+    this.host.sfx('remove');
+    return true;
   }
   tick(dt: number): void {
     const h = this.hand;
@@ -91,7 +122,7 @@ export class Gestures {
 
   private trace(base: number[], inside: number, x: number, y: number): void {
     const h = this.hand;
-    this.before = this.host.state().run.route.slice(); h.mode = 'trace'; h.draft = base; h.draftVersion++; h.dry = 0; this.inside = inside; this.px = x; this.py = y;
+    h.mode = 'trace'; h.draft = base; h.draftVersion++; h.dry = 0; this.inside = inside; this.px = x; this.py = y;
     this.host.sfx('step', 0.2);
     if (!base.length) this.host.onRoute([], false);
   }
@@ -152,26 +183,28 @@ export class Gestures {
   private up(e: PointerEvent, cancelled: boolean): void {
     const h = this.hand;
     if (e.pointerId !== this.id) return;
-    this.id = -1;
-    const mode = h.mode, [x, y] = cancelled ? [h.x, h.y] : this.local(e);
     if (h.touch) h.over = false;
-    if (mode === 'press') { if (cancelled) h.mode = 'none'; else this.tap(); return; }
+    if (cancelled) { this.reset(); return; }
+    this.id = -1;
+    const mode = h.mode, [x, y] = this.local(e);
+    if (mode === 'press') { this.tap(); return; }
     if (mode === 'trace') {
-      if (!cancelled) this.follow(x, y);
+      this.follow(x, y);
       // Touching the entrance without drawing anything must not erase the route.
-      const d = h.draft!.length ? h.draft! : this.before; h.mode = 'none'; h.draft = null; this.host.onRoute(d, true);
+      if (!h.draft!.length) { this.reset(); return; }
+      const d = h.draft!; h.mode = 'none'; h.draft = null; this.host.onRoute(d, true);
       return;
     }
     h.mode = 'none';
     const t = tileAt(this.k.layout(), x, y);
-    if (cancelled || t < 0) return;
+    if (t < 0) return;
     if (mode === 'drag') {
       if (t === h.from) return;
       if (this.host.derived().ctx.blocked.includes(t) || !this.host.onMove(h.from, t)) this.k.refused(t); else { this.host.sfx('place', 0.7); this.k.placed(t); }
     } else if (mode === 'aim') {
       const tool = this.k.tool();
-      if (tool.kind === 'place') { if (!this.room(t) && this.host.onPlace(t, tool.room)) { this.host.sfx('place'); this.k.placed(t); } else this.k.refused(t); }
-      else if (tool.kind === 'sell' && this.room(t)) { if (this.k.sold(t, () => this.host.onSell(t))) this.host.sfx('remove'); else this.k.refused(t); }
+      if (tool.kind === 'place') this.build(t, tool.room);
+      else if (tool.kind === 'sell' && this.room(t)) this.raze(t);
     }
   }
 }

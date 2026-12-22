@@ -28,7 +28,7 @@ function SettingsForm() {
 }
 
 function SaveForm() {
-  const ui = t().save, [code, setCode] = useState(''), [out, setOut] = useState(''), [ask, setAsk] = useState<'' | 'import' | 'reset'>(''), [said, setSaid] = useState<'' | 'copied' | 'bad' | 'ok'>('');
+  const ui = t().save, [code, setCode] = useState(''), [out, setOut] = useState(''), [ask, setAsk] = useState<'' | 'import' | 'reset'>(''), [said, setSaid] = useState<'' | 'copied' | 'bad' | 'saved' | 'unsaved'>('');
   const copy = async () => {
     const text = exportSave();
     setOut(text);
@@ -37,7 +37,10 @@ function SaveForm() {
   const bring = () => {
     if (ask !== 'import') { setAsk('import'); return; }
     setAsk('');
-    if (importSave(code)) { setSaid('ok'); setCode(''); setOut(''); } else setSaid('bad');
+    const done = importSave(code);
+    setSaid(done);
+    // An unsaved game keeps its code on screen: it is the only copy.
+    if (done === 'saved') { setCode(''); setOut(''); }
   };
   return (
     <div>
@@ -48,7 +51,7 @@ function SaveForm() {
         <textarea spellcheck={false} autocomplete="off" value={code} onInput={(e) => { setCode(e.currentTarget.value); setSaid(''); setAsk(''); }} />
       </label>
       {code.trim() && <button type="button" class={`buy wide${ask === 'import' ? ' seal' : ''}`} onClick={bring}>{ask === 'import' ? ui.importConfirm : ui.import}</button>}
-      <p role="status" class={said === 'bad' ? 'error' : 'tag'}>{said === 'bad' ? ui.importBad : said === 'ok' ? ui.importOk : ''}</p>
+      <p role="status" class={said === 'saved' ? 'tag' : 'error'}>{said === 'bad' ? ui.importBad : said === 'saved' ? ui.importOk : said === 'unsaved' ? ui.importUnsaved : ''}</p>
       <button type="button" class={`quiet${ask === 'reset' ? ' red' : ''}`} onBlur={() => ask === 'reset' && setAsk('')} onClick={() => (ask === 'reset' ? resetSave() : setAsk('reset'))}>
         {ask === 'reset' ? ui.resetConfirm : ui.reset}
       </button>

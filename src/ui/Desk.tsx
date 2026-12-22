@@ -1,6 +1,6 @@
 /** Everything around the plan: header, ticker, average visitor sheet, tools. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { content, draft, dropBlueprint, game, lang, money, numbers, seen, setTool, sfx, step, t, tool } from '../app';
+import { content, draft, dropBlueprint, exportSave, game, lang, money, numbers, openPanel, restored, saveFailed, seen, setTool, sfx, step, t, toast, tool } from '../app';
 import { goalOf, ZEAL_BOOST } from '../core/engine';
 import { duration, num } from '../core/format';
 import { Bar } from './kit';
@@ -84,6 +84,17 @@ export function RouteSheet() {
       </dl>
     </section>
   );
+}
+
+/** Stays under the plan for as long as the game is at risk. */
+export function Alert() {
+  const ui = t();
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(exportSave()); toast(ui.save.exported); } catch { openPanel('file'); }
+  };
+  if (saveFailed.value) return <div class="alert" role="alert"><span>{ui.alert.failed}</span><button type="button" onClick={copy}>{ui.alert.copy}</button></div>;
+  if (restored.value) return <div class="alert" role="alert"><span>{ui.alert.restored}</span><button type="button" onClick={() => { restored.value = false; }}>{ui.alert.ok}</button></div>;
+  return null;
 }
 
 export function Tools() {

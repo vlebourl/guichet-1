@@ -13,6 +13,8 @@ export function createAudio(): Audio1 {
   let timer: number | undefined;
   let nextBar = 0;
   let barIndex = 0;
+  let asleep = false;
+  let bedtime: number | undefined;
 
   function schedule() {
     if (!context || !synth || context.state !== 'running' || hidden || music === 0) return;
@@ -42,16 +44,33 @@ export function createAudio(): Audio1 {
     }
   }
 
-  function resume() {
-    if (hidden || !context || context.state === 'running' || context.state === 'closed') return;
+  /** Whether anything could be heard. Otherwise the context sleeps and the device rests. */
+  const wanted = () => !hidden && (sound > 0 || music > 0);
+
+  function sleep() {
+    if (!context || wanted() || asleep || context.state === 'closed') return;
+    asleep = true;
+    void context.suspend().then(sync, () => undefined);
+  }
+
+  function sync() {
+    update();
+    if (!context || context.state === 'closed') return;
+    window.clearTimeout(bedtime);
+    if (!wanted()) {
+      // The volumes fade in a few milliseconds: let them finish, unless the page may freeze at any time.
+      if (hidden) sleep(); else bedtime = window.setTimeout(sleep, 80);
+      return;
+    }
+    if (!asleep && context.state === 'running') return;
+    asleep = false;
     // Safari can leave Web Audio interrupted until the next trusted gesture.
     void context.resume().then(update, () => undefined);
   }
 
   function setHidden(value: boolean) {
     hidden = value;
-    update();
-    resume();
+    sync();
   }
 
   return {
@@ -68,17 +87,13 @@ export function createAudio(): Audio1 {
         synth.sound.gain.value = hidden ? 0 : sound;
         synth.music.gain.value = hidden ? 0 : music;
         context.addEventListener('statechange', update);
-        document.addEventListener('visibilitychange', () => setHidden(document.hidden));
-        window.addEventListener('pagehide', () => setHidden(true));
-        window.addEventListener('pageshow', () => setHidden(document.hidden));
-        window.addEventListener('focus', resume);
-        document.addEventListener('pointerup', resume, true);
-        document.addEventListener('touchend', resume, { capture: true, passive: true });
-        document.addEventListener('keydown', resume, true);
-        document.addEventListener('click', resume, true);
-        update();
+        window.addEventListener('focus', sync);
+        document.addEventListener('pointerup', sync, true);
+        document.addEventListener('touchend', sync, { capture: true, passive: true });
+        document.addEventListener('keydown', sync, true);
+        document.addEventListener('click', sync, true);
       }
-      resume();
+      sync();
     },
     play(name, intensity) {
       if (!context || hidden || sound === 0 || context.state === 'closed') return;
@@ -87,7 +102,7 @@ export function createAudio(): Audio1 {
     setVolumes(sfxVolume, musicVolume) {
       sound = volume(sfxVolume);
       music = volume(musicVolume);
-      update();
+      sync();
     },
     setChapter(value) {
       chapter = Number.isFinite(value) ? Math.min(6, Math.max(0, Math.trunc(value))) : 0;

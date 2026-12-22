@@ -20,8 +20,8 @@ const FRAME_BUDGET = 14;
 export const visualRate = (flow: number) => (flow <= 2 ? Math.max(0, flow) : 2 + 6.5 * Math.log10(flow / 2) ** 1.15);
 
 export interface BoardStats { frameMs: number; agents: number; cap: number }
-/** The contract, plus numbers for the demo page and the tests. */
-export function createBoard(canvas: HTMLCanvasElement, host: BoardHost): Board & { stats(): BoardStats } {
+/** The contract, plus the keyboard entry and numbers for the demo page and the tests. */
+export function createBoard(canvas: HTMLCanvasElement, host: BoardHost): Board & { activate(tile: number): boolean; stats(): BoardStats } {
   const c = canvas.getContext('2d', { alpha: false }) as Ctx;
   const st = canvas.style;
   st.touchAction = 'none'; st.userSelect = 'none'; st.setProperty('-webkit-user-select', 'none'); st.setProperty('-webkit-touch-callout', 'none');
@@ -387,6 +387,7 @@ export function createBoard(canvas: HTMLCanvasElement, host: BoardHost): Board &
   return {
     setTool(n) { if (n.kind !== tool.kind) ges.reset(); tool = n; st.cursor = n.kind === 'route' ? 'none' : n.kind === 'stamp' ? 'pointer' : 'crosshair'; },
     frame, resize,
+    activate: (tile) => ges.activate(tile),
     spawnInspector() { if (!base) return; if (insp.start(l)) host.sfx('inspector', 0.5); },
     celebrate(text) { if (!base) { look(); } fx.celebrate(text); },
     destroy() { dead = true; ges.destroy(); fonts?.removeEventListener?.('loadingdone', refont); crowd.clear(); base = null; },
