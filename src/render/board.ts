@@ -341,7 +341,8 @@ export function createBoard(canvas: HTMLCanvasElement, host: BoardHost): Board &
       fx.fly(l.exitX - l.P * 0.62, l.oy + l.H + l.wall + l.E * 0.35, '+' + host.money(cash), false, Math.max(13, Math.min(24, l.P * 0.19)));
       host.sfx('cash', 0.35); cash = 0; cashWait = 0.9;
     }
-    insp.update(dt); fx.update(dt);
+    if (insp.update(dt)) host.onEscape?.();
+    fx.update(dt);
 
     const shake = fx.calm ? 0 : Math.min(1, fx.shake * 7), dx = shake ? Math.sin(t * 95) * 1.8 * shake : 0, dy = shake ? Math.cos(t * 83) * 1.4 * shake : 0;
     const { z, tx, ty } = fx, d = l.dpr;
@@ -385,7 +386,7 @@ export function createBoard(canvas: HTMLCanvasElement, host: BoardHost): Board &
     bump(room) { for (let i = 0; i < grid.length; i++) if (grid[i] === room) { pop[i] = 1; hit[i] = 1; } },
     activate: (tile) => ges.activate(tile),
     spawnInspector(say) { const came = !!base && insp.start(l, say); if (came) host.sfx('inspector', 0.5); return came; },
-    celebrate(text) { if (!base) { look(); } fx.celebrate(text); },
+    celebrate(text) { if (!base) { look(); } cash = 0; fx.clear(); fx.celebrate(text); },
     destroy() { dead = true; ges.destroy(); fonts?.removeEventListener?.('loadingdone', refont); crowd.clear(); base = null; },
     stats: () => ({ frameMs: cost, agents: crowd.n, cap: crowd.cap }),
   };

@@ -11,6 +11,8 @@ export interface BoardHost {
   /** May this room still be added at the end of this route? */
   accepts(route: number[], tile: number): boolean;
   onInspector(): number;               // the player caught the inspector; returns the money gained
+  /** He walked out untouched. */
+  onEscape?(): void;
   sfx(name: SfxName, intensity?: number): void;
   money(x: number): string;
 }

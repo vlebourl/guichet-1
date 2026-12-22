@@ -65,9 +65,8 @@ function StatsList() {
   const rows: [string, string][] = [
     [L.earned, money(x.earned)], [L.minutes, span(x.minutes)], [L.visitors, num(Math.floor(x.visitors), l)], [L.cracks, num(Math.floor(x.cracks), l)],
     [L.taps, num(x.taps, l)], [L.inspectors, num(x.inspectors, l)], [L.longestRoute, t().stepsN(x.longestRoute)], [L.playSeconds, realTime(x.playSeconds)],
-    [L.run, realTime(s.run.seconds)],
   ];
-  if (x.reforms) rows.push([L.reforms, num(x.reforms, l)], [L.cerfaTotal, num(s.cerfaTotal, l)]);
+  if (x.reforms) rows.push([L.run, realTime(s.run.seconds)], [L.reforms, num(x.reforms, l)], [L.cerfaTotal, num(s.cerfaTotal, l)]);
   return <Figures rows={rows} />;
 }
 

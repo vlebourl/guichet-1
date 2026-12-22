@@ -78,8 +78,8 @@ export const seen = (key: string) => game().seen.includes(key);
 export function markSeen(key: string) { if (!seen(key)) state.seen.push(key); }
 /** The latest novelty: one at a time, said in one sentence. */
 export const news = signal<{ id: string; text: string } | null>(null);
-/** Novelties with a line of their own in the list keep their sentence there until bought; the others lie on the plan for a while. */
-export const inList = (id: string) => id === 'agents' || id.startsWith('room.') || id.startsWith('project.');
+/** Novelties that can be bought speak first when several come at once. */
+const inList = (id: string) => id === 'agents' || id.startsWith('room.') || id.startsWith('project.');
 const SLIP_S = 9;
 /** Time to read a sentence before the next novelty may speak. */
 const READ_S = 6;
@@ -88,14 +88,17 @@ function announce(id: string, text: string | undefined) {
   news.value = { id, text }; timers.slip = 0;
   sfx('stamp', 0.45); buzz(12);
 }
-/** Projects come up on their own schedule: the engine only opens the list. */
-let desk: ProjectId[] = [];
+/** The only project on the table: the cheapest. */
+export const projectNow = (): ProjectId | undefined => E.visibleProjects(game()).sort((a, b) => E.projectCost(state, a) - E.projectCost(state, b))[0];
+/** A service just discovered waits in the slot of novelties; once opened, it takes its place at the end of the others. */
+export const arrival = signal<RoomId | null>(null);
 function reveal() {
   const now = news.peek();
-  if (now && !inList(now.id) && timers.slip < READ_S) return;
-  const fresh = E.reveal(state), known = desk;
+  if (now && timers.slip < READ_S) return;
+  const fresh = E.reveal(state);
   if (fresh.length) touch();
-  desk = E.visibleProjects(state);
+  const room = fresh.find((id) => id.startsWith('room.'));
+  if (room) arrival.value = room.slice(5) as RoomId;
   if (fresh.length) {
     // Several at once: the one that can be bought does the talking.
     const id = fresh.find(inList) ?? fresh[0];
@@ -104,9 +107,11 @@ function reveal() {
     if (id === 'guichet2') board?.say(t().wrongCounter);
     if (id === 'inspector') timers.inspector = 1.5;
   }
-  const next = desk.find((id) => !known.includes(id));
-  if (next && fresh[0] !== 'projects') announce(`project.${next}`, content().projects[next].flavor);
-  else if (next && fresh[0] === 'projects') news.value = { id: `project.${next}`, text: content().reveals.projects };
+  // The joke of a project is told once in a career.
+  const desk = projectNow();
+  if (!desk || fresh.length || seen(`project.${desk}`)) return;
+  markSeen(`project.${desk}`);
+  announce(`project.${desk}`, content().projects[desk].flavor);
 }
 
 // ---------- feedback ----------
@@ -168,6 +173,7 @@ export function buy(x: Item): boolean {
   // Bought: it needs no more introduction.
   const id = x.kind === 'agent' ? 'agents' : x.kind === 'service' ? `room.${x.id}` : `project.${x.id}`;
   if (news.peek()?.id === id) news.value = null;
+  if (x.kind === 'service' && arrival.peek() === x.id) arrival.value = null;
   tick.value++;
   return true;
 }
@@ -221,9 +227,10 @@ export function attachBoard(canvas: HTMLCanvasElement): () => void {
     accepts: (tiles, tile) => E.cleanRoute(state, [...tiles, tile]).length > tiles.length,
     onInspector: () => {
       const v = E.catchInspector(state, numbers());
-      buzz(30);
+      buzz(30); dropNotes(); toast(t().caught(money(v)));
       return v;
     },
+    onEscape: () => toast(t().escaped),
   });
   board = b;
   // Resizing under a finger that is drawing would shift the plan: wait for the release.
@@ -257,7 +264,7 @@ export function openForm() {
 export function reform(decrees: DecreeId[] | null, promote: boolean): boolean {
   const last = shot(), kind = E.reform(state, decrees, promote);
   if (!kind) return false;
-  panel.value = null; draft.value = null; news.value = null; desk = [];
+  panel.value = null; draft.value = null; news.value = null; arrival.value = null;
   touch();
   audio?.setChapter(state.chapter);
   sfx(kind);
@@ -323,8 +330,7 @@ export const exportSave = () => { persist(); return exportCode(state); };
 function install(next: GameState) {
   state = next;
   touch();
-  draft.value = null; modals.value = []; sharing.value = null; news.value = null; bulk.value = 1;
-  desk = E.visibleProjects(state);
+  draft.value = null; modals.value = []; sharing.value = null; news.value = null; arrival.value = null; bulk.value = 1;
   applySettings();
   audio?.setChapter(state.chapter);
   board?.resize();
@@ -404,7 +410,7 @@ function frame(now: number) {
   if (!covered.peek()) {
     if (seen('inspector') && !state.run.manual && (timers.inspector -= dt) <= 0) { timers.inspector = nextInspector(); inspector(); }
     board?.frame(dt, now);
-    if (news.peek() && !inList(news.peek()!.id) && (timers.slip += dt) > SLIP_S) news.value = null;
+    if (news.peek() && (timers.slip += dt) > SLIP_S) news.value = null;
   }
   if (!modals.peek().length && !sharing.peek()) for (const paint of painters) paint(dt, now);
   if (every('ui', 0.1, dt)) { if (!covered.peek()) reveal(); day.value = localDay(); tick.value++; }

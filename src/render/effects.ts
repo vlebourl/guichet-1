@@ -84,6 +84,8 @@ export class Effects {
     if (!cv) { if (this.stamps.size > 40) this.stamps.clear(); cv = imprint([word], width, width * 0.55, this.l.dpr, this.p.red, this.p.room, 0.55); this.stamps.set(key, cv); }
     return cv;
   }
+  /** Sums from the previous game must not float over the new one. */
+  clear(): void { for (const f of this.flies) f.on = false; for (const m of this.marks) m.on = false; }
   celebrate(text: string): void {
     if (this.big) { if (this.waiting.length < 3) this.waiting.push(text); return; }
     const W = Math.min(this.l.w * 0.92, 720), words = text.toUpperCase().split(/\s+/), lines: string[] = [];

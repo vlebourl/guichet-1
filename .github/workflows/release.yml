@@ -125,7 +125,7 @@ jobs:
           apk=${apks[0]}
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
           apkanalyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-          [[ $("$apkanalyzer" manifest application-id "$apk") == fr.lebourlot.guichet1 ]]
+          [[ $("$apkanalyzer" manifest application-id "$apk") == io.github.vlebourl.guichet1 ]]
           permissions=$("$apkanalyzer" manifest permissions "$apk")
           [[ "$permissions" != *android.permission.INTERNET* ]]
           apk_listing=$(unzip -Z1 "$apk")

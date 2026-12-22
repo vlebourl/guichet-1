@@ -41,11 +41,13 @@ export class Inspector {
     return dx * dx + dy * dy < r * r;
   }
   grab(): void { this.caught = 0; }
-  update(dt: number): void {
-    if (!this.on) return;
-    if (this.caught >= 0) { this.caught += dt; if (this.caught > 0.55) this.on = false; return; }
+  /** True when he has just got away. */
+  update(dt: number): boolean {
+    if (!this.on) return false;
+    if (this.caught >= 0) { this.caught += dt; if (this.caught > 0.55) this.on = false; return false; }
     this.t += dt; this.move();
     if (this.t >= CROSS_SECONDS) this.on = false;
+    return !this.on;
   }
   draw(c: Ctx, l: Layout, p: Palette, t: number, calm: boolean): void {
     if (!this.on) return;

@@ -31,13 +31,13 @@ export function Till() {
   );
 }
 
-/** One bar: what an ordinary visitor has gone through when he reaches the way out. */
+/** One bar: what patience an ordinary visitor has left when he reaches the way out. */
 export function Patience() {
-  const d = draft.value ?? numbers(), ui = t(), used = (d.main.patienceMax - Math.max(0, d.main.patienceLeft)) / d.main.patienceMax, lost = d.crackShare;
+  const d = draft.value ?? numbers(), ui = t(), left = Math.max(0, d.main.patienceLeft) / d.main.patienceMax, lost = d.crackShare;
   return (
     <div class="patience" data-hot={lost > 0.3}>
       <p><b>{ui.patience}</b><span>{lost > 0.004 ? ui.crackShare(Math.max(1, Math.round(lost * 100))) : ui.nobodyCracks}</span></p>
-      <Bar quiet value={d.main.crackAt >= 0 ? 1 : used} label={ui.patience} />
+      <Bar quiet value={d.main.crackAt >= 0 ? 0 : left} label={ui.patience} />
     </div>
   );
 }

@@ -26,7 +26,7 @@ function facade(p: DailyPuzzle): { state: GameState; derived: (route: number[]) 
       return {
         ...base, ctx: p.ctx, valid: main.steps.length > 0, patience: p.patience, maxRoute: p.maxRoute, arrivals: 0.7, capacity: 1, flow: main.steps.length ? 0.7 : 0,
         bottleneck: -1, crackShare: cracks ? 1 : 0, main, // The board shows what each visitor leaves at the exit: here it is time, not money.
-        outcomes: [{ id: 'usager', share: 1, result: main, value: main.minutes, cracks }],
+        outcomes: [{ id: 'usager', share: 1, result: main, value: Math.floor(main.minutes), cracks }],
         valuePerVisitor: main.value, minutesPerVisitor: main.minutes, income: 0, minutesPerSec: 0, tapValue: 0,
       };
     },
@@ -89,7 +89,7 @@ export function DailyPanel() {
   const rule = content().foreignRules[p.ctx.rule];
   const left = score ? Math.ceil(simulateRoute(p.ctx, route, p.patience).patienceLeft) : p.patience;
   const status = !score ? ui.dailyEmpty : !score.survived ? ui.dailyCracked
-    : minister === null ? ui.dailyThinking : `${ui.dailySteps(route.length, p.maxRoute)} · ${ui.patience} ${left}/${p.patience}`;
+    : minister === null ? ui.dailyThinking : `${route.length >= p.maxRoute ? ui.dailyFull(p.maxRoute) : ui.dailySteps(route.length, p.maxRoute)} · ${ui.patience} ${left}/${p.patience}`;
   return (
     <div class="daily">
       <dl class="trio frame">

@@ -59,10 +59,10 @@ const project = (
   amount: number
 ): ProjectDef => ({ id, chapter, seconds, cost, effect, amount });
 export const PROJECTS: Record<ProjectId, ProjectDef> = {
-  double: project('double', 0, 240, 5000, 'stamp', 2),
-  chaises: project('chaises', 0, 435, 5e4, 'patience', 8),
-  bareme: project('bareme', 0, 540, 2e5, 'fee', 1.25),
-  couloir: project('couloir', 0, 660, 4e5, 'corridor', 10),
+  double: project('double', 0, 165, 5000, 'stamp', 2),
+  chaises: project('chaises', 0, 400, 5e4, 'patience', 8),
+  bareme: project('bareme', 0, 460, 2e5, 'fee', 1.25),
+  couloir: project('couloir', 0, 600, 4e5, 'corridor', 10),
   caisse: project('caisse', 0, 810, 1e6, 'keep', 0.2),
   carbone: project('carbone', 0, 870, 2e6, 'photo', 0.2),
   numeros: project('numeros', 0, 990, 4e6, 'calm', 0.85),

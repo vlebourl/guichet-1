@@ -978,10 +978,71 @@ export function gainOf(s: GameState, a: Purchase) {
           ? buyProject(copy, a.id)
           : buyLaw(copy, a.id);
   const d = ok ? derive(copy) : base;
-  return { valuePerVisitor: d.valuePerVisitor - base.valuePerVisitor, income: d.income - base.income };
+  return { valuePerVisitor: d.valuePerVisitor - base.valuePerVisitor, income: d.income - base.income, crackShare: d.crackShare - base.crackShare };
 }
 
 // ---------- progressive disclosure ----------
+/** The first game, one novelty after another. Each waits for the previous one to have served. */
+interface Gate {
+  keys: string[];
+  time: number;
+  earned?: (s: GameState) => number;
+  ready: (s: GameState) => boolean;
+}
+const owns =
+  (id: RoomId, level = 1) =>
+  (s: GameState) =>
+    s.run.levels[id] >= level;
+const GUICHET2_LEVEL = 5;
+const GATES: Gate[] = [
+  { keys: ['room.guichet', 'equation'], time: 55, ready: (s) => s.run.agents > 0 },
+  { keys: ['guichet2'], time: 0, ready: owns('guichet', GUICHET2_LEVEL) },
+  { keys: ['projects'], time: PROJECTS.double.seconds, earned: () => PROJECTS.double.cost, ready: () => true },
+  { keys: ['room.photocopieuse'], time: 235, ready: (s) => s.run.projects.length > 0 },
+  { keys: ['patience'], time: 345, ready: owns('photocopieuse') },
+  { keys: ['room.attente'], time: 0, ready: (s) => s.stats.cracks > 0 },
+  { keys: ['room.identite'], time: 520, ready: owns('attente') },
+  { keys: ['inspector'], time: 660, ready: owns('identite') },
+  { keys: ['room.cafe'], time: 720, ready: () => true },
+  { keys: ['room.a38'], time: 870, ready: owns('cafe') },
+  { keys: ['room.plante'], time: 1000, ready: owns('a38') },
+  { keys: ['minutes'], time: 1080, ready: owns('plante') },
+  { keys: ['room.archives'], time: 1170, ready: () => true },
+  { keys: ['reform'], time: 0, earned: (s) => 0.8 * reformMin(s), ready: owns('archives') },
+];
+export interface Upcoming {
+  key: string;
+  /** Progress towards it, from 0 to 1. */
+  part: number;
+  /** Seconds left at the present pace, when only patience is needed. */
+  wait?: number;
+  /** Levels of the counter still wanted. */
+  level?: [have: number, want: number];
+}
+/** What the player is working towards. Nothing while a purchase already on offer is what unlocks it. */
+export function nextUp(s: GameState, income: number): Upcoming | null {
+  if (!s.run.agents) return null;
+  const left = (part: number, wait: number) => ({ part: Math.max(0, Math.min(1, part)), wait: Number.isFinite(wait) ? Math.max(0, wait) : undefined });
+  const gate = GATES.find((g) => !s.seen.includes(g.keys[0]));
+  if (gate) {
+    const key = gate.keys[0], have = s.run.levels.guichet, now = s.stats.playSeconds, min = gate.earned?.(s) ?? 0;
+    if (key === 'guichet2') return { key, part: have / GUICHET2_LEVEL, level: [have, GUICHET2_LEVEL] };
+    if (gate.ready(s) && key !== 'room.attente') return { key, ...left(Math.min(gate.time ? now / gate.time : 1, min ? s.run.earned / min : 1), Math.max(gate.time - now, min > s.run.earned ? (min - s.run.earned) / income : 0)) };
+  }
+  for (const id of ROOM_IDS) {
+    if (ROOMS[id].chapter === 0 || !(s.universe > 1 || s.chapter >= ROOMS[id].chapter)) continue;
+    if (s.seen.includes('room.' + id)) {
+      // Not opened yet: the following one waits for it.
+      if (!s.run.levels[id]) break;
+      continue;
+    }
+    const min = 0.5 * serviceCost(s, id);
+    return { key: 'room.' + id, ...left(s.run.earned / min, (min - s.run.earned) / income) };
+  }
+  if (!s.seen.includes('reform') || canReform(s)) return null;
+  const min = reformMin(s);
+  return { key: 'reform.now', ...left(s.run.earned / min, (min - s.run.earned) / income) };
+}
 export function reveal(s: GameState): string[] {
   const { seen, run: r, stats } = s;
   const next = (...keys: string[]) => {
@@ -989,22 +1050,9 @@ export function reveal(s: GameState): string[] {
     seen.push(...fresh);
     return fresh;
   };
-  const time = stats.playSeconds;
   if (!seen.includes('agents')) return r.money >= 20 ? next('agents') : [];
-  if (!seen.includes('room.guichet')) return r.agents && time >= 55 ? next('room.guichet', 'equation') : [];
-  if (!seen.includes('guichet2')) return r.levels.guichet >= 5 ? next('guichet2') : [];
-  if (!seen.includes('projects')) return time >= 240 && r.earned >= PROJECTS.double.cost ? next('projects') : [];
-  if (!seen.includes('room.photocopieuse')) return r.projects.length && time >= 300 ? next('room.photocopieuse') : [];
-  if (!seen.includes('patience')) return r.levels.photocopieuse && time >= 420 ? next('patience') : [];
-  if (!seen.includes('room.attente')) return stats.cracks > 0 ? next('room.attente') : [];
-  if (!seen.includes('room.identite')) return r.levels.attente && time >= 600 ? next('room.identite') : [];
-  if (!seen.includes('inspector')) return r.levels.identite && time >= 720 ? next('inspector') : [];
-  if (!seen.includes('room.cafe')) return time >= 765 ? next('room.cafe') : [];
-  if (!seen.includes('room.a38')) return r.levels.cafe && time >= 900 ? next('room.a38') : [];
-  if (!seen.includes('room.plante')) return r.levels.a38 && time >= 1020 ? next('room.plante') : [];
-  if (!seen.includes('minutes')) return r.levels.plante && time >= 1080 ? next('minutes') : [];
-  if (!seen.includes('room.archives')) return time >= 1170 ? next('room.archives') : [];
-  if (!seen.includes('reform')) return r.levels.archives && r.earned >= 0.8 * reformMin(s) ? next('reform') : [];
+  const gate = GATES.find((g) => !seen.includes(g.keys[0]));
+  if (gate) return gate.ready(s) && stats.playSeconds >= gate.time && r.earned >= (gate.earned?.(s) ?? 0) ? next(...gate.keys) : [];
   if (stats.reforms >= 1 && !seen.includes('daily')) return next('daily');
   if (stats.reforms >= 2 && !seen.includes('pen')) return next('pen');
   if (stats.reforms >= 3 && !seen.includes('decrees')) return next('decrees');
