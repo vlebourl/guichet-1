@@ -1,0 +1,85 @@
+import type { ChapterDef, DecreeId, LawDef, LawId, RoomDef, RoomId, UpgradeDef, UpgradeId, VisitorDef } from './types';
+
+export const COLS = 5;
+export const SAVE_VERSION = 1;
+export const AGE_OF_UNIVERSE_MIN = 13.8e9 * 365.25 * 24 * 60;
+
+const room = (r: Partial<RoomDef> & Pick<RoomDef, 'id' | 'chapter' | 'cost'>): RoomDef => ({
+  growth: 1.9, levelCost: r.cost * 2, levelGrowth: 1.16, fee: 0, thick: 0, thickMul: 1, annoy: 3, minutes: 15, ...r,
+});
+
+export const ROOMS: Record<RoomId, RoomDef> = {
+  guichet: room({ id: 'guichet', chapter: 0, cost: 10, growth: 1.7, levelCost: 15, fee: 1, thick: 0.1, annoy: 3, minutes: 20 }),
+  attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -8, minutes: 90, fee: 0.2 }),
+  photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 0.5, thickMul: 1.25, annoy: 4, minutes: 15 }),
+  identite: room({ id: 'identite', chapter: 0, cost: 900, growth: 2, fee: 1.6, thick: 0.05, annoy: 4, minutes: 25 }),
+  a38: room({ id: 'a38', chapter: 0, cost: 4000, growth: 2.6, fee: 12, thick: 0.1, annoy: 6, minutes: 38 }),
+  plante: room({ id: 'plante', chapter: 1, cost: 1500, growth: 3, annoy: 0, minutes: 0, passive: true }),
+  cafe: room({ id: 'cafe', chapter: 1, cost: 6000, growth: 3, annoy: -4, minutes: 10, fee: 0.5 }),
+  archives: room({ id: 'archives', chapter: 1, cost: 25000, growth: 2.4, fee: 2, thick: 0.1, annoy: 5, minutes: 240 }),
+  reclamations: room({ id: 'reclamations', chapter: 2, cost: 2e5, growth: 2.4, fee: 4, annoy: 2, minutes: 45 }),
+  ferme: room({ id: 'ferme', chapter: 2, cost: 1e6, growth: 4, thickMul: 1.6, annoy: 12, minutes: 480 }),
+  tube: room({ id: 'tube', chapter: 3, cost: 5e6, growth: 2.2, fee: 1, thick: 0.15, annoy: 1, minutes: 2 }),
+  commission: room({ id: 'commission', chapter: 3, cost: 4e7, growth: 3, fee: 6, thick: 0.1, annoy: 9, minutes: 1440 }),
+  derogation: room({ id: 'derogation', chapter: 4, cost: 1e9, growth: 5, fee: 2, annoy: 5, minutes: 120 }),
+  temps: room({ id: 'temps', chapter: 5, cost: 1e11, growth: 5, fee: 1, annoy: 6, minutes: 5000 }),
+};
+export const ROOM_IDS = Object.keys(ROOMS) as RoomId[];
+
+/** Goals and multipliers are tuned with tools/balance.ts. */
+export const CHAPTERS: ChapterDef[] = [
+  { id: 0, rows: 4, blocked: [], rule: 'aucune', goal: 5e5, moneyMul: 1, timeMul: 1, costMul: 1 },
+  { id: 1, rows: 5, blocked: [6, 13, 16], rule: 'piliers', goal: 5e7, moneyMul: 3, timeMul: 3, costMul: 1 },
+  { id: 2, rows: 5, blocked: [], rule: 'escaliers', goal: 2e9, moneyMul: 10, timeMul: 10, costMul: 1 },
+  { id: 3, rows: 6, blocked: [12, 17], rule: 'norme', goal: 1e11, moneyMul: 40, timeMul: 30, costMul: 1 },
+  { id: 4, rows: 6, blocked: [], rule: 'veto', goal: 5e12, moneyMul: 200, timeMul: 100, costMul: 1 },
+  { id: 5, rows: 7, blocked: [11, 13, 21, 23], rule: 'vide', goal: 2e14, moneyMul: 1000, timeMul: 400, costMul: 1 },
+  { id: 6, rows: 7, blocked: [], rule: 'boucle', goal: AGE_OF_UNIVERSE_MIN, moneyMul: 5000, timeMul: 2000, costMul: 1 },
+];
+
+export const VISITORS: VisitorDef[] = [
+  { id: 'usager', chapter: 0, weight: 60, patience: 1, pay: 1 },
+  { id: 'mamie', chapter: 0, weight: 14, patience: 1.8, pay: 0.8 },
+  { id: 'presse', chapter: 0, weight: 14, patience: 0.6, pay: 3 },
+  { id: 'etudiant', chapter: 0, weight: 12, patience: 1.2, pay: 0.5 },
+  { id: 'touriste', chapter: 1, weight: 10, patience: 0.8, pay: 2 },
+  { id: 'notaire', chapter: 2, weight: 6, patience: 1.4, pay: 4 },
+  { id: 'philosophe', chapter: 3, weight: 4, patience: 4, pay: 1 },
+  { id: 'fantome', chapter: 4, weight: 5, patience: 3, pay: 2 },
+  { id: 'alien', chapter: 5, weight: 20, patience: 2, pay: 3 },
+  { id: 'dieu', chapter: 6, weight: 3, patience: 0.5, pay: 40 },
+];
+
+export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
+  affluence: { id: 'affluence', cost: 25, growth: 1.45, max: 200, chapter: 0 },
+  cadence: { id: 'cadence', cost: 40, growth: 1.5, max: 200, chapter: 0 },
+  reglement: { id: 'reglement', cost: 80, growth: 3.4, max: 25, chapter: 0 },
+  patience: { id: 'patience', cost: 50, growth: 2.1, max: 60, chapter: 0 },
+  bareme: { id: 'bareme', cost: 200, growth: 2.3, max: 200, chapter: 0 },
+  couloir: { id: 'couloir', cost: 800, growth: 1.8, max: 100, chapter: 0 },
+  caisse: { id: 'caisse', cost: 5000, growth: 6, max: 8, chapter: 1 },
+};
+export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
+
+export const LAWS: Record<LawId, LawDef> = {
+  inertie: { id: 'inertie', cost: 1, growth: 1.6, max: 50, chapter: 0 },
+  mobilier: { id: 'mobilier', cost: 1, growth: 2, max: 15, chapter: 0 },
+  budget: { id: 'budget', cost: 1, growth: 2.5, max: 10, chapter: 0 },
+  plan: { id: 'plan', cost: 2, growth: 1, max: 1, chapter: 0 },
+  fileunique: { id: 'fileunique', cost: 2, growth: 1.8, max: 25, chapter: 0 },
+  heuressup: { id: 'heuressup', cost: 3, growth: 2, max: 8, chapter: 0 },
+  article: { id: 'article', cost: 5, growth: 3, max: 8, chapter: 1 },
+  adjoint: { id: 'adjoint', cost: 8, growth: 1, max: 1, chapter: 1 },
+  botanique: { id: 'botanique', cost: 6, growth: 3, max: 4, chapter: 1 },
+  zele: { id: 'zele', cost: 6, growth: 2.2, max: 8, chapter: 1 },
+  cautionnement: { id: 'cautionnement', cost: 10, growth: 2.6, max: 6, chapter: 2 },
+  dejavu: { id: 'dejavu', cost: 15, growth: 3, max: 5, chapter: 2 },
+  quatrieme: { id: 'quatrieme', cost: 20, growth: 1, max: 1, chapter: 2 },
+  jurisprudence: { id: 'jurisprudence', cost: 25, growth: 2.4, max: 12, chapter: 3 },
+};
+export const LAW_IDS = Object.keys(LAWS) as LawId[];
+
+export const DECREES: DecreeId[] = [
+  'rectoverso', 'numerisation', 'zeropapier', 'canicule', 'greve', 'journeeportes',
+  'moquette', 'horaires', 'audit', 'pontdemai', 'cafegratuit', 'signature',
+];
