@@ -13,6 +13,8 @@ const WAIT = 0.2, RAGE_TIME = 0.42;
 export interface CrowdEvents {
   stop(tile: number): void;
   paid(type: number): void;
+  /** A visitor stamped by the player himself has gone through everything. */
+  served(x: number, y: number): void;
   crack(x: number, y: number): void;
 }
 
@@ -22,7 +24,7 @@ export class Crowd {
   private type = new Uint8Array(MAX_AGENTS); private geo = new Uint8Array(MAX_AGENTS); private leg = new Int16Array(MAX_AGENTS);
   private f = new Float32Array(MAX_AGENTS); private st = new Uint8Array(MAX_AGENTS); private w = new Float32Array(MAX_AGENTS);
   private crackAt = new Int16Array(MAX_AGENTS); private jx = new Float32Array(MAX_AGENTS); private jy = new Float32Array(MAX_AGENTS);
-  private ph = new Float32Array(MAX_AGENTS); private dir = new Int8Array(MAX_AGENTS); private sp = new Float32Array(MAX_AGENTS);
+  private ph = new Float32Array(MAX_AGENTS); private dir = new Int8Array(MAX_AGENTS); private sp = new Float32Array(MAX_AGENTS); private hurry = new Uint8Array(MAX_AGENTS);
   x = new Float32Array(MAX_AGENTS); y = new Float32Array(MAX_AGENTS);
   private order = new Uint16Array(MAX_AGENTS); private free = new Uint16Array(MAX_AGENTS); private nFree = MAX_AGENTS;
   private geos: (Geo | null)[] = Array(GEOS).fill(null); private cur = -1;
@@ -63,13 +65,21 @@ export class Crowd {
   shuffleQueue(): void { for (let i = 0; i < 256; i++) this.qt[i] = this.pick(); }
   private pick(): number { const r = Math.random() * (this.cum[TYPES.length - 1] || 1); for (let t = 0; t < TYPES.length; t++) if (r < this.cum[t]) return t || (Math.random() < 0.45 ? PLAIN2 : 0); return 0; }
 
-  private spawn(l: Layout): void {
+  /** The head of the queue goes through the whole building in under a second. */
+  rush(l: Layout): void {
+    const g = this.geometry;
+    if (!g || !this.nFree) return;
+    let trip = 0.01;
+    for (let i = 0; i <= g.n; i++) trip += g.dur[i] + WAIT;
+    this.spawn(l, Math.max(1.5, trip / 0.85));
+  }
+  private spawn(l: Layout, hurry = 0): void {
     if (!this.nFree) return;
     const i = this.free[--this.nFree], t = this.qt[this.qh];
     this.qt[this.qh] = this.pick(); this.qh = (this.qh + 1) & 255; this.shift = Math.min(3, this.shift + 1);
     this.order[this.n++] = i;
     this.type[i] = t; this.geo[i] = this.cur; this.leg[i] = 0; this.f[i] = 0; this.st[i] = WALK; this.crackAt[i] = this.crackTab[t];
-    this.jx[i] = (Math.random() - 0.5) * l.C * 0.5; this.jy[i] = (Math.random() - 0.5) * l.C * 0.34; this.ph[i] = Math.random() * 3; this.dir[i] = 1; this.sp[i] = 0.9 + Math.random() * 0.2;
+    this.jx[i] = (Math.random() - 0.5) * l.C * 0.5; this.jy[i] = (Math.random() - 0.5) * l.C * 0.34; this.ph[i] = Math.random() * 3; this.dir[i] = 1; this.sp[i] = hurry || 0.9 + Math.random() * 0.2; this.hurry[i] = hurry ? 1 : 0;
     this.x[i] = l.entX; this.y[i] = l.oy;
   }
 
@@ -77,7 +87,7 @@ export class Crowd {
     const g0 = this.geometry;
     this.rate = rate;
     this.qGrow += dt * 14; if (this.qGrow >= 1) { this.qGrow = 0; if (this.qn < queue) this.qn++; else if (this.qn > queue + 1) this.qn--; }
-    this.shift = Math.max(0, this.shift - dt * Math.max(4, rate * speed * 1.4));
+    this.shift = Math.max(0, this.shift - dt * Math.max(9, rate * speed * 1.4));
     if (g0) {
       this.acc = Math.min(4, this.acc + rate * speed * dt);
       while (this.acc >= 1) { this.acc--; if (this.n < this.cap) this.spawn(l); }
@@ -98,7 +108,7 @@ export class Crowd {
   private step(i: number, g: Geo, l: Layout, v: number, dt: number): boolean {
     const s = this.st[i];
     if (s === STOP) {
-      this.w[i] -= v;
+      this.w[i] -= this.hurry[i] ? v * this.sp[i] : v;
       if (this.w[i] <= 0) { this.leg[i]++; this.f[i] = 0; this.st[i] = WALK; }
       return true;
     }
@@ -122,7 +132,7 @@ export class Crowd {
     this.x[i] = nx; this.y[i] = y + this.jy[i];
     if (leg === g.n) {
       if (this.crackAt[i] === g.n && f > 0.5) { this.explode(i); return true; }
-      if (was < 0.62 && f >= 0.62 && !this.silent) this.ev.paid(this.type[i]);
+      if (was < 0.62 && f >= 0.62 && !this.silent) { if (this.hurry[i]) this.ev.served(this.x[i], this.y[i]); else this.ev.paid(this.type[i]); }
       return f < 1;
     }
     if (f >= 1) {
@@ -146,7 +156,7 @@ export class Crowd {
     }
   }
   draw(c: Ctx, l: Layout, at: Atlas, p: Palette, t: number, calm: boolean): void {
-    const k = l.hf / 10, end = l.ox + l.W + l.wall;
+    const k = l.hf / 10, end = l.outX;
     for (let q = 0; q < this.n; q++) {
       const i = this.order[q], st = this.st[i], ty = this.type[i], leg = this.leg[i], d = this.dir[i] < 0 ? 1 : 0, sg = d ? -1 : 1;
       let x = this.x[i], y = this.y[i];

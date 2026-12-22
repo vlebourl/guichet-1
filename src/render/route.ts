@@ -26,7 +26,7 @@ const NAN = NaN;
 export function badgeRadius(l: Layout): number { return Math.max(6, Math.min(13, l.R * 0.135)); }
 
 export function buildGeo(l: Layout, route: number[], wrap: boolean, id: number): Geo {
-  const n = route.length, { P, C, R, ox, oy, W, H, rows } = l;
+  const n = route.length, { P, C, R, ox, oy, W, H, rows, cols } = l;
   const visits = new Map<number, number>(), nth: number[] = [];
   for (const t of route) { nth.push(visits.get(t) ?? 0); visits.set(t, (visits.get(t) ?? 0) + 1); }
 
@@ -58,19 +58,19 @@ export function buildGeo(l: Layout, route: number[], wrap: boolean, id: number):
   const legs: Leg[] = [];
   for (let i = 0; i <= n; i++) {
     const ca = i ? route[i - 1] % COLS : 0, ra = i ? Math.floor(route[i - 1] / COLS) : -1;
-    const cb = i < n ? route[i] % COLS : COLS - 1, rb = i < n ? Math.floor(route[i] / COLS) : rows - 1;
+    const cb = i < n ? route[i] % COLS : cols - 1, rb = i < n ? Math.floor(route[i] / COLS) : rows - 1;
     const xa = i ? slotX(i - 1) : l.entX, xb = i < n ? slotX(i) : l.exitX;
     const inner = wrap && i > 0 && i < n;
-    const dirH = inner && Math.abs(cb - ca) > COLS / 2 ? (cb > ca ? -1 : 1) : 0;
+    const dirH = inner && Math.abs(cb - ca) > cols / 2 ? (cb > ca ? -1 : 1) : 0;
     const dirV = inner && Math.abs(rb - ra) > rows / 2 ? (rb > ra ? -1 : 1) : 0;
     const g: Leg = { xa, xb, ra, rb, vc: -1, dirH, dirV };
     if (ra !== rb) {
       let from: number, to: number;
-      if (dirH) from = to = dirH > 0 ? COLS : 0;
+      if (dirH) from = to = dirH > 0 ? cols : 0;
       else if (ca === cb) { from = ca; to = ca + 1; } else { from = Math.min(ca, cb) + 1; to = Math.max(ca, cb); }
       let best = Infinity;
       for (let v = from; v <= to; v++) {
-        const k = crowd(V + v, HY(ra), HY(rb)) + crowd(ra, xa, VX(v)) * 0.6 + crowd(rb, VX(v), xb) * 0.6 + (v === to ? 0 : 0.01) + (v % COLS ? 0 : 0.2);
+        const k = crowd(V + v, HY(ra), HY(rb)) + crowd(ra, xa, VX(v)) * 0.6 + crowd(rb, VX(v), xb) * 0.6 + (v === to ? 0 : 0.01) + (v % cols ? 0 : 0.2);
         if (k < best) { best = k; g.vc = v; }
       }
       if (dirV) { g.v = alloc(V + g.vc, oy, oy + H); } else g.v = alloc(V + g.vc, HY(ra), HY(rb));
@@ -109,7 +109,7 @@ export function buildGeo(l: Layout, route: number[], wrap: boolean, id: number):
     // Visitors: same lanes, feet slightly lower than the pen in the horizontal corridors.
     const fk = k.slice();
     for (let q = 1; q < fk.length; q += 2) fk[q] += feet;
-    if (i === n) { const e = fk.length; fk[e - 1] = oy + H + l.wall + l.E * 0.72; fk.push(g.xb + P * 0.62, fk[e - 1]); }
+    if (i === n) { const e = fk.length; fk[e - 1] = oy + H + l.wall + l.E * 0.72; fk.push(l.outX, fk[e - 1]); }
     const len = resample(fk, 3, Math.min(5, C * 0.3), ax, ay);
     aStart.push(ax.length);
     dur.push(Math.max(0.22, Math.min(0.85, len / (P * 4.6))) + (i === n ? 0.25 : 0));
@@ -179,6 +179,14 @@ function resample(k: number[], step: number, rad: number, ox: number[], oy: numb
   }
   flush();
   return total;
+}
+
+/** The way people go, when nobody has drawn it: one pale line, like a groove worn into the floor. */
+export function drawTrail(c: Ctx, l: Layout, p: Palette, g: Geo, upto: number): void {
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = p.blue; c.globalAlpha = 0.38; c.lineWidth = Math.max(1.3, l.lw * 0.9);
+  c.beginPath();
+  for (let i = 0, n = Math.min(g.px.length, upto); i < n; i++) if (g.pBrk[i]) c.moveTo(g.px[i], g.py[i]); else c.lineTo(g.px[i], g.py[i]);
+  c.stroke(); c.globalAlpha = 1;
 }
 
 /** Draws the pen line up to point `upto`. Ink gets heavier, then red, as patience runs out. */

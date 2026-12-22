@@ -2,7 +2,7 @@ import type { Derived, GameState } from './types';
 type Test = (s: GameState, d: Derived) => boolean;
 /** Each achievement gives +2 % fees. Texts live in src/i18n/content.ts under the same id. */
 export const ACHIEVEMENTS: Record<string, Test> = {
-  premier: (s) => s.stats.earned >= 10,
+  premier: (s) => s.run.agents >= 1,
   route5: (s) => s.stats.longestRoute >= 5,
   route10: (s) => s.stats.longestRoute >= 10,
   route15: (s) => s.stats.longestRoute >= 15,
@@ -36,7 +36,7 @@ export const ACHIEVEMENTS: Record<string, Test> = {
   a38: (_, d) => d.main.steps.filter((x) => x.room === 'a38' && x.pay > 0).length >= 3,
   jungle: (s) => s.run.grid.filter((t) => t?.room === 'plante').length >= 4,
   ferme3: (_, d) => d.main.steps.filter((x) => x.room === 'ferme').length >= 3,
-  dejavu: (_, d) => d.main.steps.some((x) => x.seenBefore >= 4),
+  dejavu: (_, d) => d.main.steps.some((x) => x.seenBefore >= 1),
   quotidien1: (s) => s.daily.length >= 1,
   quotidien7: (s) => s.daily.length >= 7,
   ministre: (s) => s.daily.some((d) => d.medal === 4),

@@ -1,8 +1,10 @@
-import { CHAPTERS, COLS, CONSTANTS, CONSTANT_IDS, DECREES, LAWS, LAW_IDS, ROOMS, ROOM_IDS, SAVE_VERSION, UPGRADES, UPGRADE_IDS } from './content';
-import { cleanRoute, MAX_LEVEL, newGame, newRun } from './engine';
-import type { DailyRecord, DecreeId, GameState, RoomId, RunState } from './types';
+import { CHAPTERS, COLS, CONSTANTS, CONSTANT_IDS, DECREES, LAWS, LAW_IDS, ROOMS, ROOM_IDS, SAVE_VERSION, PROJECTS } from './content';
+import { arrange, cleanRoute, MAX_LEVEL, newGame, newRun } from './engine';
+import type { DailyRecord, DecreeId, GameState, ProjectId, RoomId, RunState } from './types';
 
-export const SAVE_KEY = 'guichet1.save';
+// The old game, backup and any old tabs keep their own namespace untouched.
+export const LEGACY_SAVE_KEY = 'guichet1.save';
+export const SAVE_KEY = 'guichet1.save.v2';
 type Obj = Record<string, unknown>;
 const obj = (x: unknown): Obj => (!!x && typeof x === 'object' && !Array.isArray(x) ? (x as Obj) : {});
 const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
@@ -27,11 +29,10 @@ const numbers = <K extends string>(keys: readonly K[], x: unknown, def: Record<K
 export function parseSave(json: string, now: number): GameState | null {
   let raw: Obj;
   try { raw = obj(JSON.parse(json)); } catch { return null; }
-  if (typeof raw.version !== 'number' || !Number.isInteger(raw.version) || raw.version < 1 ||
-      raw.version > SAVE_VERSION || obj(raw.run) !== raw.run || obj(raw.stats) !== raw.stats) return null;
+  if (raw.version !== SAVE_VERSION || obj(raw.run) !== raw.run || obj(raw.stats) !== raw.stats) return null;
   const base = newGame(now);
   const chapter = int(raw.chapter, 0, 0, CHAPTERS.length - 1);
-  const ch = CHAPTERS[chapter], size = COLS * ch.rows;
+  const ch = CHAPTERS[chapter], size = COLS * 7;
   const laws = numbers(LAW_IDS, raw.laws, base.laws, 0, (k) => LAWS[k].max);
 
   const constants = numbers(CONSTANT_IDS, raw.constants, base.constants, 0, k => Math.min(Number.MAX_SAFE_INTEGER, CONSTANTS[k].max));
@@ -42,20 +43,16 @@ export function parseSave(json: string, now: number): GameState | null {
   const run: RunState = {
     ...fresh,
     money: n(r.money, fresh.money), earned: n(r.earned, 0), seconds: n(r.seconds, 0),
-    grid: fresh.grid.map((_, i) => {
+    grid: Array.from({length:size},()=>null).map((_, i) => {
       const id = obj(savedGrid[i]).room;
       return isRoom(id) && available(id) && !ch.blocked.includes(i) ? { room: id } : null;
     }),
-    levels: numbers(ROOM_IDS, r.levels, fresh.levels, 1, () => MAX_LEVEL),
-    upgrades: numbers(UPGRADE_IDS, r.upgrades, fresh.upgrades, 0, (k) => UPGRADES[k].max),
+    levels: numbers(ROOM_IDS, r.levels, fresh.levels, 0, (id) => available(id)?MAX_LEVEL:0),
+    projects: strings(r.projects,100).filter((k): k is ProjectId=>Object.hasOwn(PROJECTS,k)&&PROJECTS[k as ProjectId].chapter<=chapter),
+    agents: int(r.agents,0,0,MAX_LEVEL), manual: bool(r.manual,false)&&n(obj(raw.stats).reforms,0)>=2,
     decrees: decrees(r.decrees, 1 + constants.hasard),
-    zeal: n(r.zeal, 0, 0, 1), zealLeft: n(r.zealLeft, 0, 0, 60),
   };
-  if (laws.plan && r.blueprint) {
-    const b = obj(r.blueprint), g = arr(b.grid);
-    run.blueprint = { grid: fresh.grid.map((_, i) => (isRoom(g[i]) && available(g[i]) && !ch.blocked.includes(i) ? (g[i] as RoomId) : null)), route: tiles(b.route, size) };
-  }
-
+  run.levels.guichet=Math.max(1,run.levels.guichet);
   const st = obj(raw.stats), se = obj(raw.settings), d = base.settings;
   const s: GameState = {
     version: SAVE_VERSION, run, chapter, laws,
@@ -73,7 +70,9 @@ export function parseSave(json: string, now: number): GameState | null {
     },
     lastSeen: n(raw.lastSeen, now, 0, 1e15), seed: int(raw.seed, base.seed, -(2 ** 31), 2 ** 31 - 1),
   };
+  arrange(s);
   s.run.route = cleanRoute(s, tiles(r.route, size));
+  if(!s.run.route.length&&!s.run.manual)s.run.route=[s.run.grid.findIndex(t=>t?.room==='guichet')];
   return s;
 }
 export const exportCode = (s: GameState) => 'G1-' + btoa(unescape(encodeURIComponent(JSON.stringify(s))));

@@ -1,10 +1,11 @@
 /** The daily memo: same plan for everyone, one pen, unlimited attempts. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { DailyPuzzle, DailyScore } from '../../contracts';
-import { content, game, lang, onFrame, persist, recordDaily, sfx, t } from '../../app';
+import { content, game, lang, onFrame, persist, recordDaily, settleDaily, sfx, share, t } from '../../app';
 import { derive, newGame, simulateRoute } from '../../core/engine';
 import type { Derived, GameState } from '../../core/types';
-import { createBoard, medal, puzzleFor, scoreDaily, shareText, solveDaily } from '../modules';
+import { createBoard, medal, puzzleFor, scoreDaily, solveDaily } from '../modules';
+import { dailyShare } from '../share';
 import { Stamp } from '../kit';
 import { PlanGrid } from '../PlanGrid';
 
@@ -16,7 +17,7 @@ function facade(p: DailyPuzzle): { state: GameState; derived: (route: number[]) 
   const state = newGame(0);
   state.chapter = FACADE_CHAPTER;
   state.settings = game().settings;
-  state.run.grid = p.ctx.grid;
+  Object.assign(state.run, { grid: p.ctx.grid, cols: p.ctx.cols, rows: p.ctx.rows, manual: true });
   const base = derive(state);
   return {
     state,
@@ -35,11 +36,11 @@ const minutes = (n: number) => `${Math.round(n).toLocaleString(lang.value)} min`
 
 export function DailyPanel() {
   const ui = t(), canvas = useRef<HTMLCanvasElement>(null), board = useRef<ReturnType<typeof createBoard> | null>(null);
-  const p = useMemo(() => puzzleFor(new Date()), []);
+  // A drawing returned before a change of rules is judged again before anything reads it.
+  const p = useMemo(() => { const today = puzzleFor(new Date()); settleDaily(today, best.get(today.date)); return today; }, []);
   const record = game().daily.find((x) => x.date === p.date);
   const [route, setRoute] = useState<number[]>(record?.route ?? []);
   const [minister, setMinister] = useState<number | null>(best.get(p.date) ?? null);
-  const [shared, setShared] = useState<'' | 'copied' | 'failed'>('');
   const score: DailyScore | null = route.length ? scoreDaily(p, route) : null;
   const live = useRef(useMemo(() => ({ ...facade(p), numbers: null as Derived | null }), []));
 
@@ -53,7 +54,8 @@ export function DailyPanel() {
     l.state.run.route = route; l.numbers = l.derived(route);
     const b = createBoard(canvas.current!, {
       state: () => l.state, derived: () => l.numbers!, sfx, money: minutes,
-      onStamp: () => 0, onPlace: () => false, onMove: () => false, onSell: () => false, onInspect: () => {}, onInspector: () => 0,
+      onStamp: () => 0, onInspector: () => 0,
+      accepts: () => true,
       onRoute: (tiles, final) => {
         if (!final) { setRoute(tiles); return; }
         if (!tiles.length) { setRoute(l.state.run.route); return; }
@@ -61,12 +63,11 @@ export function DailyPanel() {
       },
     });
     board.current = b;
-    b.setTool({ kind: 'route' });
     b.resize();
     const ro = new ResizeObserver(() => b.resize());
     ro.observe(canvas.current!);
     const stop = onFrame(b.frame);
-    const think = best.has(p.date) ? 0 : window.setTimeout(() => { const m = solveDaily(p).minutes; best.set(p.date, m); setMinister(m); }, 250);
+    const think = best.has(p.date) ? 0 : window.setTimeout(() => { const m = solveDaily(p).minutes; best.set(p.date, m); settleDaily(p, m); setMinister(m); }, 250);
     return () => { stop(); clearTimeout(think); ro.disconnect(); b.destroy(); };
   }, []);
 
@@ -80,15 +81,10 @@ export function DailyPanel() {
   const kept = game().daily.find((x) => x.date === p.date);
   const top = Math.max(kept?.best ?? 0, settled && score?.survived ? score.minutes : 0);
   const rank = minister !== null && top > 0 ? medal(top, minister) : null;
-  const share = async () => {
-    if (!top || rank === null) return;
-    const text = shareText(p, { ...scoreDaily(p, kept?.route ?? route) }, rank, lang.value);
-    try {
-      if (navigator.share) { await navigator.share({ text }); return; }
-      await navigator.clipboard.writeText(text);
-      setShared('copied');
-    } catch (e) { if ((e as Error).name !== 'AbortError') setShared('failed'); }
-    setTimeout(() => setShared(''), 2500);
+  const pass = () => {
+    if (!top || rank === null || minister === null) { sfx('deny'); return; }
+    const l = live.current;
+    share(dailyShare(p.number, { chapter: FACADE_CHAPTER, grid: p.ctx.grid.map((x) => x?.room ?? null), route: [], derived: l.derived([]) }, top, minister, rank));
   };
   const rule = content().foreignRules[p.ctx.rule];
   const left = score ? Math.ceil(simulateRoute(p.ctx, route, p.patience).patienceLeft) : p.patience;
@@ -108,16 +104,15 @@ export function DailyPanel() {
       </details>
       <div class="dailyplan">
         <canvas ref={canvas} aria-hidden="true" />
-        <PlanGrid id="daily" canvas={canvas} label={ui.dailyNo(p.number)} help={ui.grid.helpDaily} rows={p.ctx.rows} grid={p.ctx.grid} blocked={p.ctx.blocked} route={route}
+        <PlanGrid id="daily" canvas={canvas} label={ui.dailyNo(p.number)} help={ui.grid.help} rows={p.ctx.rows} cols={p.ctx.cols} grid={p.ctx.grid} blocked={p.ctx.blocked} route={route}
           onUse={(tile) => board.current?.activate(tile) ?? false}
           onUndo={() => { if (!route.length) return false; show(route.slice(0, -1)); sfx('undo'); return true; }} />
       </div>
       <div class="buys">
-        <button type="button" class="buy" aria-disabled={rank === null} onClick={share}>{shared === 'copied' ? ui.dailyCopied : ui.dailyShare}</button>
+        <button type="button" class="buy" aria-disabled={rank === null} onClick={pass}>{ui.share.button}</button>
         {route.length > 0 && <button type="button" class="buy ghost" onClick={() => { show([]); sfx('undo'); }}>{ui.dailyClear}</button>}
         {kept && kept.route.join() !== route.join() && <button type="button" class="buy ghost" onClick={() => show(kept.route)}>{ui.dailyReplay}</button>}
       </div>
-      <p class="error" role="alert" hidden={shared !== 'failed'}>{shared === 'failed' && ui.dailyCopyFailed}</p>
       <div class="verdict"><h3>{ui.dailyMedal}</h3>{rank !== null ? <Stamp key={rank} text={ui.medals[rank]} slam /> : <span class="fine">{ui.dailyNone}</span>}</div>
       <p class="fine">{ui.dailyNo(p.number)}</p>
     </div>

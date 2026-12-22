@@ -310,6 +310,17 @@ export class RoomArt {
     }
     return cv;
   }
+  /** The office before its opening: its shadow alone, no walls, no name. */
+  silhouette(id: RoomId, color: string): HTMLCanvasElement {
+    const s = this.R * (1 + 2 * PAD), [cv, c] = makeCanvas(s * this.dpr, s * this.dpr), u = this.R / 100;
+    c.scale(this.dpr * u, this.dpr * u); c.translate(PAD * 100, PAD * 100);
+    STILL[id](new Ink(c, 7, this.p.ink, this.lw / u, 0.3 / u), this.p, this.fr);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = color; c.fillRect(0, 0, cv.width, cv.height);
+    // Just enough of the lines to make one curious.
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 0.3; c.scale(this.dpr * u, this.dpr * u); c.translate(PAD * 100, PAD * 100);
+    STILL[id](new Ink(c, 7, this.p.ink, this.lw / u, 0.3 / u), this.p, this.fr);
+    return cv;
+  }
   /** Animated detail, in the coordinates of the room whose top-left corner is at x, y. */
   live(c: Ctx, id: RoomId, x: number, y: number, t: number, hit: number): void {
     const u = this.R / 100;

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { medal, puzzleFor, scoreDaily, shareText, solveDaily } from '../src/daily/daily';
+import { medal, puzzleFor, reconcileDaily, scoreDaily, shareText, solveDaily } from '../src/daily/daily';
 import { simulateRoute } from '../src/core/engine';
 
 it('uses a local calendar day, including leap days and the year boundary', () => {
@@ -43,4 +43,19 @@ it('shares only the issue, lost minutes and medal', () => {
   const s = { survived: true, minutes: 1234, stamps: 8 };
   expect(shareText(p, s, 3, 'fr')).toBe('Guichet 1 #1 · 1234 min perdues · ■■■□');
   expect(shareText(p, s, 4, 'en')).toBe('Guichet 1 #1 · 1234 min lost · ■■■■');
+});
+
+it('replays a saved daily drawing before awarding a medal under updated rules', () => {
+  const p = puzzleFor(new Date(2026, 11, 22));
+  const win = solveDaily(p);
+  const old = { date: '2026-12-21', route: [100], medal: 4, best: 1e6 };
+  const records = [old, { date: p.date, route: win.route, medal: 4, best: 1e6 }];
+  expect(reconcileDaily(p, records)).toBe(true);
+  expect(records[1].best).toBe(win.minutes);
+  expect(reconcileDaily(p, records, win.minutes - 1)).toBe(true);
+  expect(records[1].medal).toBe(4);
+  expect(reconcileDaily(p, records, win.minutes - 1)).toBe(false);
+  records[1].route = [-1];
+  expect(reconcileDaily(p, records)).toBe(true);
+  expect(records).toEqual([old]);
 });

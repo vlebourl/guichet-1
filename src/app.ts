@@ -1,17 +1,16 @@
 /** Mutable engine state, the single rAF loop and every player action. Components read `tick` then the state. */
 import { computed, effect, signal, untracked } from '@preact/signals';
 import { checkAchievements } from './core/achievements';
-import { ROOMS, ROOM_IDS, UPGRADES, UPGRADE_IDS } from './core/content';
 import * as E from './core/engine';
-import { euro } from './core/format';
+import { duration, euro } from './core/format';
 import { browserStore, creditTime, Vault, type Damage } from './core/persist';
 import { exportCode, importCode } from './core/save';
-import type { ConstantId, DailyRecord, DecreeId, Derived, GameState, LawId, RoomId, Settings, UpgradeId } from './core/types';
-import type { Audio1, SfxName, Tool } from './contracts';
+import type { ConstantId, DailyRecord, DecreeId, Derived, GameState, LawId, ProjectId, RoomId, Settings } from './core/types';
+import type { Audio1, DailyPuzzle, SfxName } from './contracts';
 import { detectLang, UI, type Lang } from './i18n/ui';
 import { Seat } from './session';
-import { CONTENT, createAudio, createBoard } from './ui/modules';
-import { TUTORIAL_DONE, tutorialStep, type TutorialStep } from './ui/tutorial';
+import { shotOf, type Share, type Shot } from './render/poster';
+import { CONTENT, createAudio, createBoard, reconcileDaily } from './ui/modules';
 
 // ---------- state ----------
 /** Interface refresh, ten times a second at most. */
@@ -30,27 +29,29 @@ export function numbers(): Derived {
   return derived;
 }
 /** Tells the loop that the structure changed (rooms, route, levels, laws...). */
-export const touch = () => { dirty = true; };
+export const touch = () => { dirty = true; version++; };
+/** Grows with every structural change, never with money: what a gain depends on. */
+let version = 0;
+export const structure = () => version;
 
 // ---------- interface signals ----------
-export type PanelId = 'rooms' | 'rules' | 'reform' | 'daily' | 'file';
+export type PanelId = 'reform' | 'daily' | 'file';
 export type Modal =
   | { kind: 'offline'; report: E.OfflineReport }
   | { kind: 'form' }
-  | { kind: 'chapter'; chapter: number | 'current'; left?: number }
+  | { kind: 'laws' }
+  | { kind: 'chapter'; chapter: number | 'current'; left?: number; shot?: Shot }
   | { kind: 'constants' }
-  | { kind: 'ending' };
+  | { kind: 'ending'; shot?: Shot };
 export interface Toast { id: number; title: string; text?: string; stamp: boolean }
 
-export const tool = signal<Tool>({ kind: 'stamp' });
 export const panel = signal<PanelId | null>(null);
-/** Tile whose sheet is open inside the "rooms" panel. */
-export const inspected = signal<number | null>(null);
 /** Numbers of the route being drawn, null when the finger is up. */
 export const draft = signal<Derived | null>(null);
 export const modals = signal<Modal[]>([]);
 export const toasts = signal<Toast[]>([]);
-export const step = signal<TutorialStep | null>(null);
+/** Picture about to be shared: its preview lies on top of everything else. */
+export const sharing = signal<Share | null>(null);
 export const saveFailed = signal(false);
 /** Only the 'open' tab plays and writes. */
 export type Mode = 'opening' | 'open' | 'elsewhere' | 'unreadable';
@@ -65,24 +66,47 @@ export const wide = signal(false);
 export const calm = signal(false);
 export const t = () => UI[lang.value];
 export const content = () => CONTENT[lang.value];
-export const money = (x: number) => euro(x, lang.value);
+/** « 1 € », never « 1,0 € »; the three digits of larger amounts stay. */
+export const money = (x: number) => (Math.abs(x) < 999.5 ? euro(x, lang.value).replace(/[.,]0(?!\d)/, '') : euro(x, lang.value));
+/** Same for fictional time: « 4 heures », never « 4,0 heures ». */
+export const span = (min: number) => duration(min, lang.value).replace(/[.,]0(?= )/, '').replace(/^2 (\p{L}+[^s])$/u, '2 $1s').replace(/^1 (?:(centur)ies|(\w+)s)$/, (_, y, s) => `1 ${y ? `${y}y` : s}`);
 /** On a phone an open drawer hides the plan. */
-const covered = computed(() => (!wide.value && panel.value !== null) || modals.value.length > 0);
+const covered = computed(() => (!wide.value && panel.value !== null) || modals.value.length > 0 || sharing.value !== null);
 
 // ---------- progressive disclosure ----------
 export const seen = (key: string) => game().seen.includes(key);
 export function markSeen(key: string) { if (!seen(key)) state.seen.push(key); }
+/** The latest novelty: one at a time, said in one sentence. */
+export const news = signal<{ id: string; text: string } | null>(null);
+/** Novelties with a line of their own in the list keep their sentence there until bought; the others lie on the plan for a while. */
+export const inList = (id: string) => id === 'agents' || id.startsWith('room.') || id.startsWith('project.');
+const SLIP_S = 9;
+/** Time to read a sentence before the next novelty may speak. */
+const READ_S = 6;
+function announce(id: string, text: string | undefined) {
+  if (!text) return;
+  news.value = { id, text }; timers.slip = 0;
+  sfx('stamp', 0.45); buzz(12);
+}
+/** Projects come up on their own schedule: the engine only opens the list. */
+let desk: ProjectId[] = [];
 function reveal() {
-  const { run, stats } = state, s = state;
-  const show = (key: string, when: boolean) => { if (when) markSeen(key); };
-  const done = seen(TUTORIAL_DONE);
-  show('show.sell', run.grid.filter(Boolean).length >= 2 && done);
-  show('show.rules', done && stats.earned >= 25);
-  show('show.daily', done && stats.earned >= 400);
-  show('show.reform', done && stats.earned >= 150);
-  const best = Math.max(run.earned, run.money);
-  for (const id of ROOM_IDS) show(`room.${id}`, E.roomUnlocked(s, id) && (best >= ROOMS[id].cost * E.chapterOf(s).costMul * 0.3 || id === 'guichet'));
-  for (const id of UPGRADE_IDS) show(`up.${id}`, UPGRADES[id].chapter <= s.chapter && best >= UPGRADES[id].cost * E.chapterOf(s).costMul * 0.5);
+  const now = news.peek();
+  if (now && !inList(now.id) && timers.slip < READ_S) return;
+  const fresh = E.reveal(state), known = desk;
+  if (fresh.length) touch();
+  desk = E.visibleProjects(state);
+  if (fresh.length) {
+    // Several at once: the one that can be bought does the talking.
+    const id = fresh.find(inList) ?? fresh[0];
+    // The clerk says the quote himself, from his counter.
+    announce(id, id === 'guichet2' ? content().reveals[id]?.replace(/^[«“][^»”]*[»”]\s*/, '') : content().reveals[id]);
+    if (id === 'guichet2') board?.say(t().wrongCounter);
+    if (id === 'inspector') timers.inspector = 1.5;
+  }
+  const next = desk.find((id) => !known.includes(id));
+  if (next && fresh[0] !== 'projects') announce(`project.${next}`, content().projects[next].flavor);
+  else if (next && fresh[0] === 'projects') news.value = { id: `project.${next}`, text: content().reveals.projects };
 }
 
 // ---------- feedback ----------
@@ -92,8 +116,10 @@ let toastId = 0;
 export function toast(title: string, text?: string, stamp = false) {
   const id = ++toastId;
   toasts.value = [...toasts.value.slice(-1), { id, title, text, stamp }];
-  setTimeout(() => { toasts.value = toasts.value.filter((x) => x.id !== id); }, stamp ? 4000 : 2200);
+  setTimeout(() => { toasts.value = toasts.value.filter((x) => x.id !== id); }, stamp ? 4000 : Math.min(4800, Math.max(2200, title.length * 62)));
 }
+/** What was said about the plan is no longer needed over an open form. */
+const dropNotes = () => { toasts.value = toasts.value.filter((x) => x.stamp); };
 export const deny = () => { sfx('deny'); };
 const pushModal = (m: Modal) => { modals.value = [...modals.value, m]; };
 export function closeModal() {
@@ -103,47 +129,48 @@ export function closeModal() {
 }
 
 // ---------- navigation ----------
-/** Element of the plan side that opened the phone drawer, which hides it: it gets the focus back. */
+/** What opened the drawer gets the focus back. */
 let opener: HTMLElement | null = null;
-const remember = () => {
-  const a = document.activeElement;
-  if (!panel.peek()) opener = a instanceof HTMLElement && a.closest('.desk') ? a : null;
-};
-/** Where the focus goes when the phone drawer closes. */
-export function afterDrawer(from: PanelId): HTMLElement | null {
-  if (tool.peek().kind === 'place') return document.querySelector<HTMLElement>('.plan [tabindex="0"]');
-  return opener?.isConnected ? opener : document.getElementById(`tab-${from}`);
-}
+export const afterDrawer = (): HTMLElement | null => (opener?.isConnected ? opener : document.querySelector<HTMLElement>('.press'));
 export function openPanel(id: PanelId | null) {
-  if (id) remember();
+  const a = document.activeElement;
+  if (id && !panel.peek()) opener = a instanceof HTMLElement ? a : null;
   panel.value = id;
-  inspected.value = null;
+  dropNotes();
   if (id) { markSeen(`open.${id}`); sfx('page'); }
   tick.value++;
 }
-export function setTool(next: Tool) { tool.value = next; if (!wide.value) panel.value = null; }
-export function chooseRoom(id: RoomId) {
-  if (state.run.money < E.roomCost(state, id) || !state.run.grid.some((_, i) => E.isFree(state, i))) return deny();
-  setTool({ kind: 'place', room: id });
-  sfx('page');
-}
-
 // ---------- purchases ----------
+export type Item = { kind: 'agent' } | { kind: 'service'; id: RoomId } | { kind: 'project'; id: ProjectId };
+/** How many at a time, once the first reform is behind. */
+export type Bulk = 1 | 10 | 'max';
+export const bulk = signal<Bulk>(1);
 export interface Quote { count: number; cost: number }
-/** How many levels the current cash can buy, priced by the engine itself on a scratch copy. */
-function quote<K extends string>(key: 'levels' | 'upgrades', id: K, max: number, cost: (s: GameState) => number): Quote {
-  const counts = { ...state.run[key] } as Record<string, number>;
-  const scratch = { ...state, run: { ...state.run, [key]: counts } } as GameState;
-  let count = 0, total = 0;
-  while (counts[id] < max && count < 1000) {
-    const c = cost(scratch);
-    if (total + c > state.run.money) break;
-    total += c; count++; counts[id]++;
-  }
-  return { count, cost: total };
+const priceOf = (x: Item, n: number) => (x.kind === 'agent' ? E.agentCost(state, n) : x.kind === 'service' ? E.serviceCost(state, x.id, n) : E.projectCost(state, x.id));
+/** What the button sells right now. « Max » falls back on one when nothing is affordable. */
+export function quote(x: Item): Quote {
+  const n = x.kind === 'project' ? 1 : bulk.value;
+  if (n !== 'max') return { count: n, cost: priceOf(x, n) };
+  const can = (k: number) => priceOf(x, k) <= state.run.money;
+  let low = 1, high = 2;
+  while (can(high)) { low = high; high *= 2; }
+  while (high - low > 1) { const mid = (low + high) >> 1; if (can(mid)) low = mid; else high = mid; }
+  return { count: low, cost: priceOf(x, low) };
 }
-export const quoteLevels = (id: RoomId) => quote('levels', id, Infinity, (s) => E.levelCost(s, id));
-export const quoteUpgrades = (id: UpgradeId) => quote('upgrades', id, UPGRADES[id].max, (s) => E.upgradeCost(s, id));
+export function buy(x: Item): boolean {
+  const { count } = quote(x), size = state.run.grid.filter(Boolean).length;
+  const done = x.kind === 'agent' ? E.buyAgent(state, count) : x.kind === 'service' ? E.buyService(state, x.id, count) : E.buyProject(state, x.id);
+  if (!done) { deny(); return false; }
+  touch(); sfx('buy'); buzz(12);
+  if (x.kind !== 'project' && state.run.grid.filter(Boolean).length === size) board?.bump(x.kind === 'agent' ? 'guichet' : x.id);
+  // With the pen in hand, a new office waits to be joined up.
+  if (x.kind === 'service' && state.run.manual && state.run.grid.filter(Boolean).length > size) toast(t().pen.join(content().rooms[x.id].name));
+  // Bought: it needs no more introduction.
+  const id = x.kind === 'agent' ? 'agents' : x.kind === 'service' ? `room.${x.id}` : `project.${x.id}`;
+  if (news.peek()?.id === id) news.value = null;
+  tick.value++;
+  return true;
+}
 function repeat(n: number, buy: () => boolean): boolean {
   let done = 0;
   while (done < n && buy()) done++;
@@ -151,39 +178,22 @@ function repeat(n: number, buy: () => boolean): boolean {
   touch(); sfx('buy'); buzz(12); tick.value++;
   return true;
 }
-export const buyLevels = (id: RoomId, n = 1) => repeat(n, () => E.buyLevel(state, id));
-export const buyUpgrades = (id: UpgradeId, n = 1) => repeat(n, () => E.buyUpgrade(state, id));
 export const buyConstant = (id: ConstantId) => repeat(1, () => E.buyConstant(state, id));
 export const buyLaw = (id: LawId) => repeat(1, () => E.buyLaw(state, id));
 
 // ---------- plan ----------
-/** The player takes the plan back in hand: the automatic rebuild stops. */
-export const dropBlueprint = () => { state.run.blueprint = undefined; tick.value++; };
-function place(tile: number, room: RoomId): boolean {
-  if (!E.buyRoom(state, room, tile)) {
-    toast(state.run.money < E.roomCost(state, room) ? t().toastPoor : t().toastBlocked);
-    return false;
-  }
-  touch(); buzz(15);
-  tool.value = { kind: ROOMS[room].passive ? 'stamp' : 'route' };
+/** One stroke of the stamp, from the big button, the space bar or the plan itself. */
+export const stamp = () => { board?.stamp(); tick.value++; };
+/** The pen changes hands: the player's, or back to the clerks. */
+export function takePen(on: boolean) {
+  if (!E.setManual(state, on)) return deny();
+  draft.value = null; touch(); sfx(on ? 'page' : 'step');
+  if (news.peek()?.id === 'pen') news.value = null;
+  dropNotes();
+  if (on) toast(t().pen.how);
   tick.value++;
-  return true;
 }
-export function sell(tile: number): boolean {
-  if (!E.sellRoom(state, tile)) return false;
-  state.run.blueprint = undefined;
-  if (inspected.value === tile) inspected.value = null;
-  touch(); buzz(15); tick.value++;
-  return true;
-}
-function move(from: number, to: number): boolean {
-  if (!E.moveRoom(state, from, to)) return false;
-  state.run.blueprint = undefined;
-  inspected.value = null;
-  touch(); tick.value++;
-  return true;
-}
-function redraw(tiles: number[]) { state.run.blueprint = undefined; E.setRoute(state, tiles); touch(); }
+function redraw(tiles: number[]) { E.setRoute(state, tiles); touch(); }
 /** Keyboard: the last step of the route is taken back, down to an empty route. */
 export function undoStep(): boolean {
   if (!state.run.route.length) return false;
@@ -191,53 +201,53 @@ export function undoStep(): boolean {
   sfx('undo'); tick.value++;
   return true;
 }
-/** Keyboard and screen reader: the current tool applied to one tile. */
+/** Keyboard and screen reader: one more step. */
 export const activate = (tile: number) => board?.activate(tile) ?? false;
 export function route(tiles: number[], final: boolean) {
   if (final) {
     draft.value = null;
-    // An abandoned drawing gives the same route back: nothing was decided, the rebuild goes on.
     if (tiles.length && tiles.join() !== state.run.route.join()) redraw(tiles);
     tick.value++;
   } else {
+    if (!draft.peek()) dropNotes();
     draft.value = E.derive({ ...state, run: { ...state.run, route: E.cleanRoute(state, tiles) } });
   }
 }
-export function inspect(tile: number) {
-  if (!state.run.grid[tile]) return;
-  remember();
-  panel.value = 'rooms';
-  markSeen('open.rooms');
-  inspected.value = tile;
-  sfx('page');
-}
-
 export function attachBoard(canvas: HTMLCanvasElement): () => void {
   const b = createBoard(canvas, {
     state: game, derived: numbers, money, sfx,
     onStamp: () => { const v = E.tapStamp(state, numbers()); buzz(8); return v; },
-    onPlace: place, onMove: move, onSell: sell, onRoute: route, onInspect: inspect,
+    onRoute: route,
+    accepts: (tiles, tile) => E.cleanRoute(state, [...tiles, tile]).length > tiles.length,
     onInspector: () => {
       const v = E.catchInspector(state, numbers());
-      toast(t().toastInspector(money(v)));
       buzz(30);
       return v;
     },
   });
   board = b;
-  const stop = effect(() => { const next = tool.value; untracked(() => b.setTool(next)); });
   // Resizing under a finger that is drawing would shift the plan: wait for the release.
   let pending = false;
-  const ro = new ResizeObserver(() => { if (draft.peek()) pending = true; else b.resize(); });
+  const fit = () => {
+    b.resize();
+    // Resizing wipes the canvas: under a form the loop would leave it black.
+    if (covered.peek()) b.frame(0, performance.now());
+  };
+  const ro = new ResizeObserver(() => { if (draft.peek()) pending = true; else fit(); });
   ro.observe(canvas);
-  const late = effect(() => { if (!draft.value && pending) { pending = false; untracked(() => b.resize()); } });
+  const late = effect(() => { if (!draft.value && pending) { pending = false; untracked(fit); } });
   b.resize();
-  return () => { stop(); late(); ro.disconnect(); b.destroy(); board = null; };
+  return () => { late(); ro.disconnect(); b.destroy(); board = null; };
 }
 
+// ---------- sharing ----------
+/** The plan as it stands, for a picture. */
+export const shot = (): Shot => shotOf(state, numbers());
+export function share(next: Share | null) { sharing.value = next; if (next) sfx('page'); }
+
 // ---------- reform ----------
-function bigBang() {
-  pushModal({ kind: 'ending' }); pushModal({ kind: 'constants' }); pushModal({ kind: 'chapter', chapter: 'current' });
+function bigBang(last?: Shot) {
+  pushModal({ kind: 'ending', shot: last }); pushModal({ kind: 'constants' }); pushModal({ kind: 'chapter', chapter: 'current' });
 }
 export function openForm() {
   if (!E.canReform(state)) return deny();
@@ -245,23 +255,32 @@ export function openForm() {
   pushModal({ kind: 'form' });
 }
 export function reform(decrees: DecreeId[] | null, promote: boolean): boolean {
-  const kind = E.reform(state, decrees, promote);
+  const last = shot(), kind = E.reform(state, decrees, promote);
   if (!kind) return false;
-  inspected.value = null; panel.value = null; draft.value = null;
+  panel.value = null; draft.value = null; news.value = null; desk = [];
   touch();
   audio?.setChapter(state.chapter);
   sfx(kind);
-  tool.value = state.run.blueprint ? { kind: 'stamp' } : { kind: 'place', room: 'guichet' };
   closeModal();
   board?.resize();
+  // One stamp at a time: the awards wait for the big one to fade.
+  timers.award = -5;
   if (kind === 'reform') board?.celebrate(t().approved);
-  if (kind === 'promotion') { board?.celebrate(t().promotion); pushModal({ kind: 'chapter', chapter: state.chapter, left: state.chapter - 1 }); }
-  if (kind === 'bigbang') { board?.celebrate(t().universe(state.universe)); bigBang(); }
+  if (kind === 'promotion') { board?.celebrate(t().promotion); pushModal({ kind: 'chapter', chapter: state.chapter, left: state.chapter - 1, shot: last }); }
+  if (kind === 'bigbang') { board?.celebrate(t().universe(state.universe)); bigBang(last); }
+  if (kind !== 'bigbang' && affordableLaw()) pushModal({ kind: 'laws' });
   persist();
   tick.value++;
   return true;
 }
 
+/** A law to choose, and the Cerfa to pay for it. */
+export const affordableLaw = () => E.visibleLaws(game()).some((id) => E.lawCost(state, id) <= state.cerfa);
+
+/** The rules may have changed since the memo was returned: the saved drawing is judged again, then ranked once the Minister is known. */
+export function settleDaily(p: DailyPuzzle, minister?: number) {
+  if (reconcileDaily(p, state.daily, minister)) { persist(); tick.value++; }
+}
 /** Keeps the best daily score. Returns true when the record improved. */
 export function recordDaily(r: DailyRecord): boolean {
   const old = state.daily.find((x) => x.date === r.date);
@@ -289,7 +308,7 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
 const vault = new Vault(browserStore());
 const seat = new Seat(() => { persist(); return vault.mark; }, () => {
   mode.value = 'elsewhere';
-  modals.value = []; draft.value = null; panel.value = null;
+  modals.value = []; sharing.value = null; draft.value = null; panel.value = null;
   hush();
 });
 /** Returns whether the game is really on the disk. */
@@ -304,12 +323,11 @@ export const exportSave = () => { persist(); return exportCode(state); };
 function install(next: GameState) {
   state = next;
   touch();
-  inspected.value = null; draft.value = null; modals.value = []; tool.value = { kind: 'stamp' };
+  draft.value = null; modals.value = []; sharing.value = null; news.value = null; bulk.value = 1;
+  desk = E.visibleProjects(state);
   applySettings();
   audio?.setChapter(state.chapter);
   board?.resize();
-  reveal();
-  guide(true);
 }
 function adopt(next: GameState): boolean {
   install(next);
@@ -329,27 +347,10 @@ export function resetSave() {
   openPanel(null);
 }
 
-// ---------- tutorial ----------
-/** Follows the tutorial and hands the right tool to the player once per step. */
-function guide(force = false) {
-  if (draft.peek()) return; // never move the plan under a drawing finger
-  const next = tutorialStep(state);
-  if (next === step.value && !force) return;
-  step.value = next;
-  if (!next || panel.value) return;
-  if (next === 'place' || next === 'second') tool.value = { kind: 'place', room: 'guichet' };
-  if (next === 'route' || next === 'retrace') tool.value = { kind: 'route' };
-  if (next === 'money' || next === 'stamp') tool.value = { kind: 'stamp' };
-}
-export function endTutorial() {
-  markSeen(step.value === 'order' || step.value === 'reform' ? `tuto.${step.value}` : TUTORIAL_DONE);
-  step.value = null; tick.value++;
-}
-
 // ---------- loop ----------
 const AWAY_S = 60;
 const nextInspector = () => 90 + Math.random() * 90;
-const timers = { ui: 0, award: 0, adjoint: 0, plan: 0, save: 0, inspector: nextInspector() };
+const timers = { ui: 0, award: 0, adjoint: 0, save: 0, slip: 0, inspector: nextInspector() };
 let lastFrame = 0;
 const painters = new Set<(dt: number, now: number) => void>();
 /** Another plan drawn by the same loop. It rests under a modal, like the main one. */
@@ -365,11 +366,16 @@ function comeBack() {
   const report = E.applyOffline(state, Date.now());
   if (report && (report.money > 0 || report.minutes > 0)) pushModal({ kind: 'offline', report });
 }
-function every(name: Exclude<keyof typeof timers, 'inspector'>, period: number, dt: number): boolean {
+function every(name: Exclude<keyof typeof timers, 'inspector' | 'slip'>, period: number, dt: number): boolean {
   timers[name] += dt;
   if (timers[name] < period) return false;
   timers[name] = 0;
   return true;
+}
+/** His first two visits come with instructions. */
+function inspector() {
+  const nth = !seen('insp.1') ? 1 : !seen('insp.2') ? 2 : 0;
+  if (board?.spawnInspector(nth ? t().touchHim : undefined) && nth) markSeen(`insp.${nth}`);
 }
 function frame(now: number) {
   requestAnimationFrame(frame);
@@ -380,32 +386,28 @@ function frame(now: number) {
   if (away >= AWAY_S) comeBack();
   else {
     E.advance(state, numbers(), dt);
-    // A short trip to another app is credited too, without zeal, so nothing is lost under a minute.
+    // A short trip to another app is credited too, so nothing is lost under a minute.
     if (away - dt > 1) E.advance(state, numbers(), away - dt, true);
     state.lastSeen = mark;
   }
 
   if (every('adjoint', 0.5, dt) && E.adjointStep(state)) touch();
-  if (every('plan', 1, dt) && state.run.blueprint) {
-    const stops = state.run.route.length, built = E.applyBlueprint(state);
-    // The route can grow without a new room, when a longer one becomes legal.
-    if (built || state.run.route.length !== stops) touch();
-    if (built) sfx('place', 0.4);
-  }
   if (every('award', 1, dt)) {
     const fresh = checkAchievements(state, numbers());
     if (fresh.length) {
-      touch(); sfx('achievement');
-      toast(t().toastAward(fresh.length), content().achievements[fresh[0]]?.name ?? fresh[0], true);
+      touch();
+      // The first ones come too early to interrupt anybody.
+      if (seen('projects')) { sfx('achievement'); toast(t().toastAward(fresh.length), content().achievements[fresh[0]]?.name ?? fresh[0], true); }
     }
   }
   if (every('save', 10, dt)) persist();
   if (!covered.peek()) {
-    if (seen(TUTORIAL_DONE) && numbers().valid && (timers.inspector -= dt) <= 0) { timers.inspector = nextInspector(); board?.spawnInspector(); }
+    if (seen('inspector') && !state.run.manual && (timers.inspector -= dt) <= 0) { timers.inspector = nextInspector(); inspector(); }
     board?.frame(dt, now);
+    if (news.peek() && !inList(news.peek()!.id) && (timers.slip += dt) > SLIP_S) news.value = null;
   }
-  if (!modals.peek().length) for (const paint of painters) paint(dt, now);
-  if (every('ui', 0.1, dt)) { reveal(); guide(); day.value = localDay(); tick.value++; }
+  if (!modals.peek().length && !sharing.peek()) for (const paint of painters) paint(dt, now);
+  if (every('ui', 0.1, dt)) { if (!covered.peek()) reveal(); day.value = localDay(); tick.value++; }
 }
 
 function firstGame(now: number): GameState {
@@ -464,9 +466,12 @@ export async function start(): Promise<void> {
   addEventListener('pointerdown', unlock, { capture: true });
   addEventListener('keydown', unlock, { capture: true });
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || modals.peek().length) return;
-    if (panel.peek() && !wide.peek()) { openPanel(null); sfx('page', 0.4); }
-    else if (tool.peek().kind === 'place') setTool({ kind: 'stamp' });
+    if (modals.peek().length || sharing.peek() || mode.peek() !== 'open') return;
+    if (e.key === 'Escape' && panel.peek()) { openPanel(null); sfx('page', 0.4); }
+    // The space bar is the stamp wherever the focus is, except where it already means something. Holding it down does nothing more.
+    if (e.key !== ' ' || (panel.peek() && !wide.peek()) || (e.target as HTMLElement).closest?.('input, textarea, select, summary, button:not(.press)')) return;
+    e.preventDefault();
+    if (!e.repeat) stamp();
   });
   addEventListener('pagehide', () => { persist(); audio?.setHidden(true); });
   // Back from the browser's page cache: writing compares first, so a tab overtaken meanwhile steps back.
@@ -480,9 +485,8 @@ export async function start(): Promise<void> {
 }
 
 const actions = {
-  touch, openPanel, setTool, chooseRoom, place, sell, move, route, inspect, buyLevels, buyUpgrades, buyLaw, buyConstant,
-  openForm, reform, setSetting, activate, undoStep, takeOver, persist, exportSave, importSave, resetSave, endTutorial,
-  stamp: () => E.tapStamp(state, numbers()), spawnInspector: () => board?.spawnInspector(),
+  touch, openPanel, route, buy, buyLaw, buyConstant, takePen, stamp, openForm, reform, setSetting, activate, undoStep,
+  takeOver, persist, exportSave, importSave, resetSave, spawnInspector: inspector, share, shot,
 };
 declare global { interface Window { __g1: { readonly state: GameState; readonly derived: Derived; actions: typeof actions } } }
 window.__g1 = { get state() { return state; }, get derived() { return numbers(); }, actions };

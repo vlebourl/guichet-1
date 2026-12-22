@@ -1,7 +1,7 @@
 import type { DailyPuzzle, DailyScore } from '../contracts';
-import { newGame, rand, routeContext, simulateRoute, walk } from '../core/engine';
-import { ROOMS } from '../core/content';
-import type { RoomId, RuleId } from '../core/types';
+import { rand, simulateRoute, walk } from '../core/engine';
+import { ROOM_IDS, ROOMS } from '../core/content';
+import type { DailyRecord, RoomId, RouteContext, RuleId } from '../core/types';
 
 const epoch = Date.UTC(2026, 11, 22);
 // Only rules affecting walking, annoyance or minutes belong in the daily rotation.
@@ -14,11 +14,25 @@ export function puzzleFor(date: Date): DailyPuzzle {
   const rng = { seed: local / 86400000 };
   const pick = (n: number) => Math.floor(rand(rng) * n);
   const rule = rotation[(((number - 1) % rotation.length) + rotation.length) % rotation.length];
-  const ctx = routeContext(newGame(0));
-  ctx.rule = rule;
-  ctx.rows = 5;
-  ctx.blocked = [];
-  ctx.grid = Array(25).fill(null);
+  // Fixed visitor and office conditions, independent of all campaign progression.
+  const ctx: RouteContext = {
+    rule,
+    cols: 5,
+    rows: 5,
+    blocked: [],
+    grid: Array(25).fill(null),
+    levels: Object.fromEntries(ROOM_IDS.map((id) => [id, 1])) as RouteContext['levels'],
+    corridorFee: 0,
+    walkCost: 1,
+    annoyMul: 1,
+    dejaVu: 0.5,
+    plant: 0.25,
+    photoMul: 1,
+    feeMul: 1,
+    timeMul: 1,
+    crackKeep: 0,
+    cafeBoost: 1,
+  };
   const tiles = ctx.grid.map((_, i) => i);
   const rooms: RoomId[] = ['photocopieuse', 'ferme', 'attente', 'tube', 'cafe', 'archives', 'commission', 'guichet'];
   // Vary the useful combinations, not just the drawing. Some days must
@@ -187,4 +201,20 @@ export function shareText(p: DailyPuzzle, s: DailyScore, medal: number, lang: 'f
     '■'.repeat(count) +
     '□'.repeat(4 - count)
   );
+}
+
+/** Replay today's saved drawing after a rules update. A legitimate route may beat the beam. */
+export function reconcileDaily(p: DailyPuzzle, records: DailyRecord[], minister?: number): boolean {
+  const at = records.findIndex((r) => r.date === p.date);
+  if (at < 0) return false;
+  const old = records[at];
+  const { minutes, survived } = scoreDaily(p, old.route);
+  if (!survived) {
+    records.splice(at, 1);
+    return true;
+  }
+  const rank = minister === undefined ? (minutes === old.best ? old.medal : 0) : medal(minutes, minister);
+  if (old.best === minutes && old.medal === rank) return false;
+  records[at] = { ...old, best: minutes, medal: rank };
+  return true;
 }

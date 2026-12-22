@@ -1,24 +1,24 @@
-import type { ChapterDef, ConstantDef, ConstantId, DecreeId, LawDef, LawId, RoomDef, RoomId, UpgradeDef, UpgradeId, VisitorDef } from './types';
+import type { ChapterDef, ConstantDef, ConstantId, DecreeId, LawDef, LawId, RoomDef, RoomId, ProjectDef, ProjectId, VisitorDef } from './types';
 
 export const COLS = 5;
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const AGE_OF_UNIVERSE_MIN = 13.8e9 * 365.25 * 24 * 60;
 
 const room = (r: Partial<RoomDef> & Pick<RoomDef, 'id' | 'chapter' | 'cost'>): RoomDef => ({
-  growth: 1.9, levelCost: r.cost * 2, levelGrowth: 1.16, fee: 0, thick: 0, thickMul: 1, annoy: 3, minutes: 15, ...r,
+  growth: 1.9, levelCost: r.cost * 2, levelGrowth: 1.23, fee: 0, thick: 0, thickMul: 1, annoy: 3, minutes: 15, ...r,
 });
 
 export const ROOMS: Record<RoomId, RoomDef> = {
-  guichet: room({ id: 'guichet', chapter: 0, cost: 10, growth: 1.7, levelCost: 15, fee: 1, thick: 0.1, annoy: 3, minutes: 20 }),
-  attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -5, minutes: 90, fee: 0.2 }),
-  photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 0.5, thickMul: 1.25, annoy: 4, minutes: 15 }),
-  identite: room({ id: 'identite', chapter: 0, cost: 900, growth: 2, fee: 1.6, thick: 0.05, annoy: 4, minutes: 25 }),
-  a38: room({ id: 'a38', chapter: 0, cost: 4000, growth: 2.6, fee: 12, thick: 0.1, annoy: 6, minutes: 38 }),
-  plante: room({ id: 'plante', chapter: 1, cost: 1500, growth: 3, annoy: 0, minutes: 0, passive: true }),
-  cafe: room({ id: 'cafe', chapter: 1, cost: 6000, growth: 3, annoy: -4, minutes: 10, fee: 0.5 }),
-  archives: room({ id: 'archives', chapter: 1, cost: 25000, growth: 2.4, fee: 2, thick: 0.1, annoy: 5, minutes: 240 }),
-  reclamations: room({ id: 'reclamations', chapter: 2, cost: 2e5, growth: 2.4, fee: 4, annoy: 2, minutes: 45 }),
-  ferme: room({ id: 'ferme', chapter: 2, cost: 1e6, growth: 4, thickMul: 1.6, annoy: 12, minutes: 480 }),
+  guichet: room({ id: 'guichet', chapter: 0, cost: 10, growth: 1.7, levelCost: 28, fee: 1, thick: 0.1, annoy: 3, minutes: 20 }),
+  attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -5, minutes: 90, fee: 1 }),
+  photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 1, thickMul: 1.5, annoy: 4, minutes: 15 }),
+  identite: room({ id: 'identite', chapter: 0, cost: 900, growth: 2, fee: 5, thick: 0.05, annoy: 4, minutes: 25 }),
+  a38: room({ id: 'a38', chapter: 0, cost: 4000, growth: 2.6, fee: 18, thick: 0.1, annoy: 6, minutes: 38 }),
+  plante: room({ id: 'plante', chapter: 0, cost: 1500, growth: 3, annoy: 0, minutes: 0, passive: true }),
+  cafe: room({ id: 'cafe', chapter: 0, cost: 6000, growth: 3, annoy: -4, minutes: 10, fee: 1, thickMul: 1.15 }),
+  archives: room({ id: 'archives', chapter: 0, cost: 25000, growth: 2.4, fee: 6, thick: 0.1, annoy: 5, minutes: 240 }),
+  reclamations: room({ id: 'reclamations', chapter: 1, cost: 2e5, growth: 2.4, fee: 4, annoy: 2, minutes: 45 }),
+  ferme: room({ id: 'ferme', chapter: 2, cost: 1e6, growth: 4, fee: 3, thickMul: 1.6, annoy: 12, minutes: 480 }),
   tube: room({ id: 'tube', chapter: 3, cost: 5e6, growth: 2.2, fee: 1, thick: 0.15, annoy: 1, minutes: 2 }),
   commission: room({ id: 'commission', chapter: 3, cost: 4e7, growth: 3, fee: 6, thick: 0.1, annoy: 9, minutes: 1440 }),
   derogation: room({ id: 'derogation', chapter: 4, cost: 1e9, growth: 5, fee: 2, annoy: 5, minutes: 120 }),
@@ -28,13 +28,13 @@ export const ROOM_IDS = Object.keys(ROOMS) as RoomId[];
 
 /** Goals and multipliers are tuned with tools/balance.ts. */
 export const CHAPTERS: ChapterDef[] = [
-  { id: 0, rows: 4, blocked: [], rule: 'aucune', goal: 3e8, moneyMul: 1, timeMul: 1, costMul: 1 },
-  { id: 1, rows: 5, blocked: [6, 13, 16], rule: 'piliers', goal: 1.9e10, moneyMul: 3, timeMul: 5, costMul: 1 },
-  { id: 2, rows: 5, blocked: [], rule: 'escaliers', goal: 3e11, moneyMul: 10, timeMul: 14, costMul: 1 },
-  { id: 3, rows: 6, blocked: [12, 17], rule: 'norme', goal: 9e12, moneyMul: 40, timeMul: 24, costMul: 1 },
-  { id: 4, rows: 6, blocked: [], rule: 'veto', goal: 1.25e14, moneyMul: 200, timeMul: 190, costMul: 1 },
-  { id: 5, rows: 7, blocked: [11, 13, 21, 23], rule: 'vide', goal: 1.15e15, moneyMul: 1000, timeMul: 900, costMul: 1 },
-  { id: 6, rows: 7, blocked: [], rule: 'boucle', goal: AGE_OF_UNIVERSE_MIN, moneyMul: 5000, timeMul: 2400, costMul: 1 },
+  { id: 0, rows: 4, blocked: [], rule: 'aucune', goal: 6e8, moneyMul: 1, timeMul: 1, costMul: 1 },
+  { id: 1, rows: 5, blocked: [6, 13, 16], rule: 'piliers', goal: 5e10, moneyMul: 3, timeMul: 5, costMul: 1 },
+  { id: 2, rows: 5, blocked: [], rule: 'escaliers', goal: 4e11, moneyMul: 10, timeMul: 14, costMul: 1 },
+  { id: 3, rows: 6, blocked: [12, 17], rule: 'norme', goal: 3e13, moneyMul: 40, timeMul: 24, costMul: 1 },
+  { id: 4, rows: 6, blocked: [], rule: 'veto', goal: 4.5e14, moneyMul: 200, timeMul: 190, costMul: 1 },
+  { id: 5, rows: 7, blocked: [11, 13, 21, 23], rule: 'vide', goal: 3.8e15, moneyMul: 1000, timeMul: 760, costMul: 1 },
+  { id: 6, rows: 7, blocked: [], rule: 'boucle', goal: AGE_OF_UNIVERSE_MIN, moneyMul: 5000, timeMul: 800, costMul: 1 },
 ];
 
 export const VISITORS: VisitorDef[] = [
@@ -50,16 +50,47 @@ export const VISITORS: VisitorDef[] = [
   { id: 'dieu', chapter: 6, weight: 3, patience: 0.5, pay: 40 },
 ];
 
-export const UPGRADES: Record<UpgradeId, UpgradeDef> = {
-  affluence: { id: 'affluence', cost: 25, growth: 1.45, max: 200, chapter: 0 },
-  cadence: { id: 'cadence', cost: 40, growth: 1.5, max: 200, chapter: 0 },
-  reglement: { id: 'reglement', cost: 80, growth: 3.4, max: 25, chapter: 0 },
-  patience: { id: 'patience', cost: 50, growth: 2.1, max: 60, chapter: 0 },
-  bareme: { id: 'bareme', cost: 200, growth: 2.3, max: 200, chapter: 0 },
-  couloir: { id: 'couloir', cost: 800, growth: 1.8, max: 100, chapter: 0 },
-  caisse: { id: 'caisse', cost: 5000, growth: 6, max: 8, chapter: 1 },
+const project = (
+  id: ProjectId,
+  chapter: number,
+  seconds: number,
+  cost: number,
+  effect: ProjectDef['effect'],
+  amount: number
+): ProjectDef => ({ id, chapter, seconds, cost, effect, amount });
+export const PROJECTS: Record<ProjectId, ProjectDef> = {
+  double: project('double', 0, 240, 5000, 'stamp', 2),
+  chaises: project('chaises', 0, 435, 5e4, 'patience', 8),
+  bareme: project('bareme', 0, 540, 2e5, 'fee', 1.25),
+  couloir: project('couloir', 0, 660, 4e5, 'corridor', 10),
+  caisse: project('caisse', 0, 810, 1e6, 'keep', 0.2),
+  carbone: project('carbone', 0, 870, 2e6, 'photo', 0.2),
+  numeros: project('numeros', 0, 990, 4e6, 'calm', 0.85),
+  fontaine: project('fontaine', 0, 1140, 7e6, 'patience', 10),
+  paraphe: project('paraphe', 0, 1260, 1e7, 'fee', 1.5),
+  certifie: project('certifie', 0, 1380, 2e7, 'fee', 1.5),
+  quintuple: project('quintuple', 0, 1500, 4e7, 'stamp', 5),
+  pendule: project('pendule', 0, 1620, 6e7, 'minutes', 2),
+  annexe: project('annexe', 1, 0, 1e7, 'patience', 10),
+  tarif: project('tarif', 1, 0, 1e9, 'fee', 2),
+  bancs: project('bancs', 1, 0, 1e10, 'calm', 0.85),
+  peage: project('peage', 2, 0, 1e8, 'corridor', 200),
+  duplicata: project('duplicata', 2, 0, 1e10, 'photo', 0.3),
+  acompte: project('acompte', 2, 0, 1e11, 'keep', 0.2),
+  horloge: project('horloge', 3, 0, 1e10, 'minutes', 2),
+  majore: project('majore', 3, 0, 1e12, 'fee', 2),
+  moquette: project('moquette', 3, 0, 1e13, 'walk', 0.6),
+  salles: project('salles', 4, 0, 1e11, 'patience', 12),
+  recours: project('recours', 4, 0, 1e13, 'fee', 2),
+  minuit: project('minuit', 4, 0, 1e14, 'minutes', 2),
+  redevance: project('redevance', 5, 0, 1e12, 'fee', 2),
+  sieges: project('sieges', 5, 0, 1e14, 'patience', 15),
+  retard: project('retard', 5, 0, 1e15, 'minutes', 2),
+  infini: project('infini', 6, 0, 1e14, 'fee', 3),
+  eternite: project('eternite', 6, 0, 1e15, 'minutes', 2),
+  prescription: project('prescription', 6, 0, 1e16, 'keep', 0.15),
 };
-export const UPGRADE_IDS = Object.keys(UPGRADES) as UpgradeId[];
+export const PROJECT_IDS = Object.keys(PROJECTS) as ProjectId[];
 
 export const LAWS: Record<LawId, LawDef> = {
   inertie: { id: 'inertie', cost: 1, growth: 1.6, max: 50, chapter: 0 },

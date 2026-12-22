@@ -1,9 +1,10 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { content, exportSave, game, importSave, lang, money, resetSave, saveFailed, setSetting, t } from '../../app';
+import { content, exportSave, game, importSave, lang, money, resetSave, saveFailed, seen, setSetting, share, span, t } from '../../app';
 import { ACHIEVEMENTS } from '../../core/achievements';
-import { duration, num, realTime } from '../../core/format';
+import { num, realTime } from '../../core/format';
 import { Check, Figures } from '../kit';
+import { routeShare } from '../share';
 
 const LANGS = [['fr', 'Français'], ['en', 'English']] as const;
 
@@ -62,7 +63,7 @@ function SaveForm() {
 function StatsList() {
   const s = game(), l = lang.value, L = t().stat, x = s.stats;
   const rows: [string, string][] = [
-    [L.earned, money(x.earned)], [L.minutes, duration(x.minutes, l)], [L.visitors, num(Math.floor(x.visitors), l)], [L.cracks, num(Math.floor(x.cracks), l)],
+    [L.earned, money(x.earned)], [L.minutes, span(x.minutes)], [L.visitors, num(Math.floor(x.visitors), l)], [L.cracks, num(Math.floor(x.cracks), l)],
     [L.taps, num(x.taps, l)], [L.inspectors, num(x.inspectors, l)], [L.longestRoute, t().stepsN(x.longestRoute)], [L.playSeconds, realTime(x.playSeconds)],
     [L.run, realTime(s.run.seconds)],
   ];
@@ -95,6 +96,7 @@ export function FilePanel() {
   );
   return (
     <>
+      {seen('minutes') && game().run.route.length > 1 && <button type="button" class="buy ghost wide" onClick={() => share(routeShare())}>{ui.share.thisRoute}</button>}
       {section('settings', () => <SettingsForm />)}
       {section('awards', () => <Awards />)}
       {section('stats', () => <div><StatsList /></div>)}

@@ -1,6 +1,7 @@
 export type RoomId =
   | 'guichet' | 'attente' | 'photocopieuse' | 'identite' | 'a38' | 'cafe' | 'archives'
   | 'reclamations' | 'ferme' | 'tube' | 'commission' | 'derogation' | 'plante' | 'temps';
+/** Only used by the legacy copy in ContentStrings. No repeatable regulations in RunState. */
 export type UpgradeId = 'affluence' | 'cadence' | 'patience' | 'reglement' | 'couloir' | 'bareme' | 'caisse';
 export type LawId =
   | 'inertie' | 'fileunique' | 'mobilier' | 'article' | 'budget' | 'heuressup' | 'dejavu'
@@ -41,24 +42,27 @@ export interface ChapterDef {
   moneyMul: number; timeMul: number; costMul: number;
 }
 export interface VisitorDef { id: VisitorId; chapter: number; weight: number; patience: number; pay: number }
-export interface UpgradeDef { id: UpgradeId; cost: number; growth: number; max: number; chapter: number }
+export type ProjectId =
+  | 'double' | 'chaises' | 'bareme' | 'couloir' | 'caisse' | 'carbone' | 'numeros'
+  | 'fontaine' | 'paraphe' | 'certifie' | 'quintuple' | 'pendule' | 'annexe' | 'tarif'
+  | 'bancs' | 'peage' | 'duplicata' | 'acompte' | 'horloge' | 'majore' | 'moquette'
+  | 'salles' | 'recours' | 'minuit' | 'redevance' | 'sieges' | 'retard' | 'infini' | 'eternite' | 'prescription';
+export interface ProjectDef {
+  id: ProjectId; chapter: number; seconds: number; cost: number;
+  effect: 'fee'|'walk'|'patience'|'corridor'|'keep'|'stamp'|'minutes'|'photo'|'calm'; amount: number;
+}
 export interface LawDef { id: LawId; cost: number; growth: number; max: number; chapter: number }
 
 export interface ConstantDef { id: ConstantId; cost: number; growth: number; max: number }
 
 export interface RunState {
   money: number; earned: number; seconds: number;
-  /** COLS * rows cells, null = empty. */
-  grid: (Tile | null)[];
-  /** Ordered tile indices, entrance and exit excluded. A tile may appear several times. */
-  route: number[];
+  /** Five-wide stride, including empty cells outside the growing building. */
+  cols: number; rows: number; grid: (Tile | null)[];
+  route: number[]; manual: boolean; agents: number;
   levels: Record<RoomId, number>;
-  upgrades: Record<UpgradeId, number>;
+  projects: ProjectId[];
   decrees: DecreeId[];
-  /** Zeal gauge 0..1 and remaining boost seconds. */
-  zeal: number; zealLeft: number;
-  /** Remembered plan of the previous run (law "plan"), rebuilt as money allows. */
-  blueprint?: { grid: (RoomId | null)[]; route: number[] };
 }
 export interface Stats {
   earned: number; minutes: number; visitors: number; cracks: number; taps: number;
@@ -110,7 +114,7 @@ export interface RouteResult {
 }
 /** Everything the route simulation needs, so the campaign and the daily puzzle share it. */
 export interface RouteContext {
-  rows: number; grid: (Tile | null)[]; blocked: number[]; rule: RuleId;
+  cols: number; rows: number; grid: (Tile | null)[]; blocked: number[]; rule: RuleId;
   /** Foreign physical law added on top of the chapter rule from universe 2 onwards. */
   extraRule?: RuleId;
   levels: Record<RoomId, number>;
@@ -121,8 +125,9 @@ export interface TypeOutcome { id: VisitorId; share: number; result: RouteResult
 export interface Derived {
   ctx: RouteContext; valid: boolean;
   patience: number; maxRoute: number;
-  arrivals: number; capacity: number; flow: number;
-  /** Tile limiting the flow, -1 when arrivals are the limit. */
+  flow: number;
+  /** Compatibility with the daily renderer. No queue or office limits in the campaign. */
+  arrivals: number; capacity: number;
   bottleneck: number;
   crackShare: number;
   /** The plain visitor walk, used for the route preview. */

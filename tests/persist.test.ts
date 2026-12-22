@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { applyOffline, buyRoom, derive, newGame, setRoute } from '../src/core/engine';
+import { applyOffline, derive, newGame } from '../src/core/engine';
 import { SAVE_VERSION } from '../src/core/content';
 import { BACKUP_KEY, browserStore, creditTime, QUARANTINE_KEY, Vault, type Store } from '../src/core/persist';
 import { SAVE_KEY } from '../src/core/save';
@@ -35,7 +35,7 @@ it('tells an absent save from an unreadable one, and round trips a good one', ()
 });
 it('keeps the simulated instant when saving, so that the absence is still credited later', () => {
   const { store } = shelf(), v = new Vault(store), s = newGame(1000);
-  buyRoom(s, 'guichet', 0); setRoute(s, [0]);
+  s.run.agents=1;
   v.read(1000); v.write(s);
   const found = new Vault(store).read(7_201_000);
   if (found.kind !== 'ok') throw new Error(found.kind);
@@ -162,4 +162,15 @@ it('never credits the same time twice when the clock goes back and forth', () =>
 it('credits a real absence once', () => {
   expect(creditTime(1000, 7_201_000, 0.25)).toEqual({ mark: 7_201_000, away: 7200 });
   expect(derive(newGame(0)).income).toBe(0);
+});
+
+it('starts a new game without overwriting the first edition or its backup',()=>{
+  const old='{"version":1,"run":{},"stats":{}}';
+  const {data,store}=shelf({'guichet1.save':old,'guichet1.save.backup':'old backup'});
+  const v=new Vault(store);
+  expect(v.read(0)).toEqual({kind:'absent'});
+  expect(v.write(newGame(0))).toBe('ok');
+  expect(data.get('guichet1.save')).toBe(old);
+  expect(data.get('guichet1.save.backup')).toBe('old backup');
+  expect(new Vault(store).read(0).kind).toBe('ok');
 });

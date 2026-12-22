@@ -4,7 +4,7 @@ import type { RoomId } from '../core/types';
 import { DARK, LIGHT } from '../render/ink';
 import { RoomArt } from '../render/rooms';
 
-/** Below 34 the room art leaves its name out: the card already prints it. */
+/** Below 34 the room art leaves its name out: the line already prints it. */
 const SIDE = 33, SHOWN = 48;
 const arts = new Map<string, RoomArt>();
 

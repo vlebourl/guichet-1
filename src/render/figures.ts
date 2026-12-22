@@ -17,14 +17,14 @@ export interface Atlas {
   /** Feet position inside the cell, CSS pixels. */
   fx: number; fy: number;
 }
-export function buildAtlas(hf: number, dpr: number, p: Palette, types: boolean[]): Atlas {
+export function buildAtlas(hf: number, dpr: number, p: Palette, types: boolean[], chapter: number): Atlas {
   const u = hf / 10, w = 15 * u, h = 15.5 * u, cw = Math.ceil(w * dpr), ch = Math.ceil(h * dpr);
   const [people, c] = makeCanvas(cw * FRAMES * 2, ch * TYPES.length * POSES);
   const fx = w / 2, fy = h - 1.2 * u;
   for (let t = 0; t < TYPES.length; t++) if (types[t]) for (let s = 0; s < POSES; s++) for (let f = 0; f < FRAMES; f++) for (let d = 0; d < 2; d++) {
     c.save(); c.beginPath(); c.rect((f + d * FRAMES) * cw, (t * POSES + s) * ch, cw, ch); c.clip();
     c.translate((f + d * FRAMES) * cw + fx * dpr, (t * POSES + s) * ch + fy * dpr); c.scale(u * dpr * (d ? -1 : 1), u * dpr);
-    person(c, p, t, s, f, Math.max(0.75, 1.1 / u));
+    person(c, p, t, s, f, Math.max(0.75, 1.1 / u), chapter);
     c.restore();
   }
   const people2 = halo(people, p.paper, Math.max(1, dpr * 0.9));
@@ -57,7 +57,7 @@ export const SAG = [0, 0.9, 2, 0.2];
 /** Hands: where the pile rests, in units of a tenth of the height. */
 export const HAND_X = 2.6, HAND_Y = 4;
 
-function person(c: Ctx, p: Palette, t: number, pose: number, frame: number, lw: number): void {
+function person(c: Ctx, p: Palette, t: number, pose: number, frame: number, lw: number, chapter: number): void {
   const mad = pose === 3, ink = mad ? p.red : p.ink, sag = SAG[pose], lean = [0.2, 0.9, 1.9, 0.6][pose];
   const st = frame === 0 ? 0 : Math.sin(((frame - 1) / 3) * TAU + 0.6), bob = Math.abs(st) * 0.35;
   c.strokeStyle = ink; c.fillStyle = ink; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
@@ -103,6 +103,19 @@ function person(c: Ctx, p: Palette, t: number, pose: number, frame: number, lw: 
   dot(hx, hy, r, face);
   c.strokeStyle = ink;
   if (alt && !mad) { c.fillStyle = p.ink; c.beginPath(); c.arc(hx - 0.1, hy - 0.2, r + 0.1, 2.7, 5.9); c.closePath(); c.fill(); }
+  // Everybody at the station wears the bubble; the local outfit is for the plain visitor.
+  if (chapter === 5 && id !== 'usager') { c.beginPath(); c.arc(hx, hy - 0.2, 2.6, 0, TAU); c.stroke(); }
+  const dress = () => {
+    const tie = (color: string) => { c.strokeStyle = color; c.lineWidth = lw * 1.5; line(hx * 0.6 + 0.6, by + 0.2, hx * 0.6 + 0.7, by + 2.6); c.strokeStyle = ink; c.lineWidth = lw; };
+    const cap = (color: string, r1: number, up: number) => { c.fillStyle = color; c.beginPath(); c.ellipse(hx - 0.1, hy - up, r1, 0.95, -0.12, 0, TAU); c.fill(); c.stroke(); };
+    if (chapter === 0 && alt) cap(p.red, 1.9, 1.35); // beret
+    if (chapter === 1) { c.strokeStyle = alt ? p.red : p.blue; c.lineWidth = lw * 2; line(hx - 1.2, by - 0.1, hx + 1.2, by + 0.1); line(hx - 1.1, by, hx - 2.2, by + 2.4); c.strokeStyle = ink; c.lineWidth = lw; } // scarf
+    if (chapter === 2) { cap(p.ink, 1.6, 1.5); line(hx - 2.4, hy - 0.9, hx + 2.4, hy - 0.9); tie(p.red); } // bowler hat and tie
+    if (chapter === 3) { c.strokeStyle = p.blue; c.lineWidth = lw * 1.7; c.beginPath(); c.arc(hx, hy, r + 0.55, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.lineWidth = lw; dot(hx - 1.8, hy + 0.1, 0.6, p.blue); c.strokeStyle = ink; } // headset
+    if (chapter === 4) { const u = -3; line(u, by + 1.5, u, hy - 3.2); c.fillStyle = alt ? p.red : p.blue; c.fillRect(u - 2.6, hy - 3.3, 2.6, 1.9); c.strokeRect(u - 2.6, hy - 3.3, 2.6, 1.9); line(-1, by + 1, u, by + 1.4); } // small flag
+    if (chapter === 5) { c.beginPath(); c.arc(hx, hy - 0.2, 2.6, 0, TAU); c.stroke(); line(hx, hy - 2.8, hx, hy - 4); dot(hx, hy - 4.2, 0.4, p.red); } // bubble
+    if (chapter === 6) { c.beginPath(); c.ellipse(hx, hy - 2.8, 1.9, 0.6, 0, 0, TAU); c.stroke(); shape(p.room, -1, by + 0.4, -4.2, by - 1.6, -3.5, by + 1.2, -1, by + 2.2); } // halo and wings
+  };
   switch (id) {
     case 'mamie': dot(hx - 1.3, hy - 1.5, 0.95, p.soft); line(3.6, -4.4 + sag * 0.7, 4.6, 0); break;
     case 'presse': line(hx - 1.4, hy - 1.1, hx - 2.3, hy - 1.5); if (frame) line(-4.6, -5.2, -3.1, -5.2); if (frame) line(-5, -3.6, -3, -3.6); break;
@@ -110,6 +123,7 @@ function person(c: Ctx, p: Palette, t: number, pose: number, frame: number, lw: 
     case 'touriste': line(hx - 3, hy - 0.9, hx + 3, hy - 0.9); c.fillStyle = p.red; c.beginPath(); c.arc(hx, hy - 0.9, 1.5, Math.PI, TAU); c.closePath(); c.fill(); c.stroke(); break;
     case 'notaire': shape(p.ink, hx - 1.3, hy - 1.2, hx + 1.3, hy - 1.2, hx + 1.2, hy - 4, hx - 1.2, hy - 4); line(hx - 2.3, hy - 1.2, hx + 2.3, hy - 1.2); break;
     case 'philosophe': shape(p.soft, hx - 0.7, hy + 0.7, hx + 1.7, hy + 0.5, hx + 0.9, hy + 3.6); break;
+    case 'usager': dress(); break;
     case 'dieu': shape(p.room, hx - 0.9, hy + 0.7, hx + 1.7, hy + 0.5, hx + 0.7, hy + 4.4); c.strokeStyle = p.red; shape(null, hx - 2.8, hy + 1.5, hx, hy - 3.9, hx + 2.8, hy + 1.5); break;
   }
 }

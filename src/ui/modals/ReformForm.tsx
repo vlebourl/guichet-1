@@ -6,6 +6,7 @@ import { canPromote, cerfaGain, quantaGain } from '../../core/engine';
 import { num } from '../../core/format';
 import type { DecreeId } from '../../core/types';
 import { Check, Leaf, Stamp } from '../kit';
+import { cerfaBonus, cerfaRise } from '../panels/Reform';
 
 const FLOURISH = 'M22 58C34 18 46 14 44 40 42 66 30 70 40 52 52 32 62 40 60 54 58 66 72 56 78 44 84 34 88 48 84 56 92 40 104 38 100 54 112 30 124 40 116 56 134 28 150 44 138 58 160 46 190 50 226 38M30 72C90 62 150 64 214 60';
 
@@ -37,11 +38,11 @@ function Signature({ signed, onSign }: { signed: boolean; onSign: (on: boolean) 
 
 export function ReformForm() {
   const s = game(), ui = t(), all = content(), l = lang.value, last = s.chapter === CHAPTERS.length - 1;
-  const promotable = canPromote(s), gain = cerfaGain(s), picks = 1 + s.constants.hasard;
+  const promotable = canPromote(s), gain = cerfaGain(s), picks = 1 + s.constants.hasard, drafts = s.offer;
   const [promote, setPromote] = useState(promotable);
   const [decrees, setDecrees] = useState<DecreeId[] | null>(null);
   const [signed, setSigned] = useState(false), [error, setError] = useState(''), [stamped, setStamped] = useState(false);
-  const bang = promote && last, title = bang ? ui.formBigbang : promote ? ui.formPromotion : ui.formReform;
+  const bang = promote && last, title = bang ? ui.formBigbang : promote ? ui.formPromotion : ui.formReform, asks = !bang && drafts.length > 0;
   const toggle = (id: DecreeId) => {
     setError('');
     setDecrees((old) => {
@@ -54,38 +55,46 @@ export function ReformForm() {
   useEffect(() => () => clearTimeout(wait.current), []);
   const submit = () => {
     if (stamped) return;
-    const missing = !bang && !decrees ? ui.missingDecree : !signed ? ui.missingSign(bang ? 3 : 4) : '';
+    const missing = asks && !decrees ? ui.missingDecree : !signed ? ui.missingSign : '';
     setError(missing);
     if (missing) { sfx('deny'); return; }
     setStamped(true); sfx('stamp'); buzz(40);
-    wait.current = window.setTimeout(() => { if (!reform(bang ? [] : decrees, promote)) { setStamped(false); sfx('deny'); } }, game().settings.reducedMotion ? 250 : 800);
+    wait.current = window.setTimeout(() => { if (!reform(asks ? decrees : [], promote)) { setStamped(false); sfx('deny'); } }, game().settings.reducedMotion ? 250 : 800);
   };
+  const foot = (
+    <>
+      {stamped ? <div class="struck"><Stamp text={ui.approved} sub={ui.appName} slam /></div> : null}
+      <p class="error" role="alert">{error}</p>
+      <div class="signing">
+        <button type="button" class="buy ghost" disabled={stamped} onClick={closeModal}>{ui.cancel}</button>
+        <button type="button" class="buy seal" disabled={stamped} onClick={submit}>{ui.submit}</button>
+      </div>
+    </>
+  );
   return (
-    <Leaf title={title} onClose={() => !stamped && closeModal()}>
+    <Leaf title={title} foot={foot} onClose={() => !stamped && closeModal()}>
       {/* Once stamped, nothing can be changed or cancelled any more. */}
       <div class={`stack${stamped ? ' shake' : ''}`} inert={stamped}>
-        <fieldset class="box frame">
-          <h3>1 · {ui.boxObject}</h3>
-          <Check type="radio" name="object" label={ui.optReform} sub={ui.optReformSub} checked={!promote} disabled={gain <= 0} onChange={() => setPromote(false)} />
-          {promotable && <Check type="radio" name="object" label={last ? ui.optBigbang : ui.optPromotion} sub={last ? ui.optBigbangSub : `${all.chapters[s.chapter + 1].name}, ${all.chapters[s.chapter + 1].place}`}
-            checked={promote} onChange={() => setPromote(true)} />}
-        </fieldset>
-        {bang ? <section class="box frame"><h3>2 · {ui.gains}</h3><p>{ui.bigbangGains(num(quantaGain(s), l))}</p><p class="tag">{ui.loses}{l === 'fr' ? '\u00a0' : ''}: {ui.bigbangLoses}</p></section> : (
-          <>
-            <section class="box frame"><h3>2 · {ui.boxCerfa}</h3><p class="big">{num(gain, l)}</p></section>
-            <fieldset class="box frame">
-              <h3>3 · {ui.boxDecree(picks)}</h3>
-              <p class="fine">{ui.boxDecreeSub}</p>
-              {s.offer.map((id) => <Check key={id} type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={all.decrees[id].name} sub={all.decrees[id].effect} checked={!!decrees?.includes(id)} onChange={() => toggle(id)} />)}
-              <Check type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={ui.noDecree} sub={ui.noDecreeSub} checked={decrees?.length === 0} onChange={() => { setError(''); setDecrees([]); }} />
-            </fieldset>
-          </>
+        {promotable && gain > 0 && (
+          <fieldset class="box frame">
+            <h3>{ui.boxObject}</h3>
+            <Check type="radio" name="object" label={last ? ui.optBigbang : ui.optPromotion} sub={last ? ui.optBigbangSub : `${all.chapters[s.chapter + 1].name}, ${all.chapters[s.chapter + 1].place}`} checked={promote} onChange={() => setPromote(true)} />
+            <Check type="radio" name="object" label={ui.optReform} sub={ui.optReformSub} checked={!promote} onChange={() => setPromote(false)} />
+          </fieldset>
         )}
-        <section class="box frame"><h3>{bang ? 3 : 4} · {ui.boxSign}</h3><Signature signed={signed} onSign={(on) => { setSigned(on); setError(''); }} /></section>
-        <p class="error" role="alert">{error}</p>
-        <div class="stampline">{stamped ? <Stamp text={ui.approved} sub={ui.appName} slam /> : <span class="fine">{ui.adminOnly}</span>}</div>
-        <button type="button" class="buy seal wide" disabled={stamped} onClick={submit}>{ui.submit}</button>
-        <button type="button" class="quiet" disabled={stamped} onClick={closeModal}>{ui.cancel}</button>
+        <section class="box frame">
+          <h3>{ui.loses}</h3><p>{bang ? ui.bigbangLoses : ui.reformLoses}</p>
+          <h3>{ui.gains}</h3>
+          {bang ? <p>{ui.bigbangGains(num(quantaGain(s), l))}</p> : <><p class="big">{num(gain, l)} Cerfa</p><p>{ui.cerfaBonusNext(cerfaBonus(s.cerfaTotal), cerfaRise(s.cerfaTotal, gain))}</p></>}
+        </section>
+        {asks && (
+          <fieldset class="box frame">
+            <h3>{ui.boxDecree(picks)}</h3>
+            {drafts.map((id) => <Check key={id} type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={all.decrees[id].name} sub={all.decrees[id].effect} checked={!!decrees?.includes(id)} onChange={() => toggle(id)} />)}
+            <Check type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={ui.noDecree} sub={ui.noDecreeSub} checked={decrees?.length === 0} onChange={() => { setError(''); setDecrees([]); }} />
+          </fieldset>
+        )}
+        <section class="box frame"><h3>{ui.boxSign}</h3><Signature signed={signed} onSign={(on) => { setSigned(on); setError(''); }} /></section>
       </div>
     </Leaf>
   );

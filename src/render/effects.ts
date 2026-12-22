@@ -21,6 +21,8 @@ export class Effects {
   private big: { cv: HTMLCanvasElement; t: number; hit: boolean } | null = null;
   private waiting: string[] = [];
   shake = 0; calm = false;
+  /** Camera of the moment: scale, then shift in CSS pixels. */
+  z = 1; tx = 0; ty = 0;
   /** Called when a giant stamp touches the paper. */
   onHit: (tile: number) => void = () => {};
   onBig: () => void = () => {};
@@ -84,10 +86,10 @@ export class Effects {
   }
   celebrate(text: string): void {
     if (this.big) { if (this.waiting.length < 3) this.waiting.push(text); return; }
-    const W = Math.min(this.l.w * 0.92, this.l.W * 0.96), words = text.toUpperCase().split(/\s+/), lines: string[] = [];
+    const W = Math.min(this.l.w * 0.92, 720), words = text.toUpperCase().split(/\s+/), lines: string[] = [];
     const target = Math.max(9, Math.sqrt(text.length * 2.6));
     for (const w of words) { const e = lines.length - 1; if (e >= 0 && (lines[e] + ' ' + w).length <= target) lines[e] += ' ' + w; else lines.push(w); }
-    this.big = { cv: imprint(lines, W, this.l.H * 0.6, this.l.dpr, this.p.red, this.p.paper), t: 0, hit: false };
+    this.big = { cv: imprint(lines, W, Math.max(this.l.H * 0.6, this.l.h * 0.4), this.l.dpr, this.p.red, this.p.paper), t: 0, hit: false };
   }
 
   update(dt: number): void {
@@ -114,7 +116,7 @@ export class Effects {
     c.globalAlpha = 1;
   }
   draw(c: Ctx): void {
-    const l = this.l, p = this.p, k = 1 / l.dpr, d = l.dpr;
+    const l = this.l, p = this.p, k = 1 / l.dpr, d = l.dpr, { z, tx, ty } = this;
     for (const m of this.marks) if (m.on && m.cv) {
       c.save(); c.translate(m.x, m.y); c.rotate(m.rot); c.globalAlpha = Math.min(1, (m.life - m.t) * 1.8);
       const w = m.cv.width * k, h = m.cv.height * k; c.drawImage(m.cv, -w / 2, -h / 2, w, h); c.restore();
@@ -124,10 +126,10 @@ export class Effects {
       const w = sh.width, h = sh.height;
       for (let i = 0; i < PAPERS; i++) if (this.life[i] > 0) {
         const co = Math.cos(this.a[i]), si = Math.sin(this.a[i]), f = 0.35 + 0.65 * Math.abs(Math.cos(this.a[i] * 0.7 + i));
-        c.setTransform(co, si, -si * f, co * f, this.x[i] * d, this.y[i] * d); c.globalAlpha = Math.min(1, this.life[i] * 3);
+        c.setTransform(co * z, si * z, -si * f * z, co * f * z, (this.x[i] * z + tx) * d, (this.y[i] * z + ty) * d); c.globalAlpha = Math.min(1, this.life[i] * 3);
         c.drawImage(sh, -w / 2, -h / 2);
       }
-      c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1;
+      c.setTransform(d * z, 0, 0, d * z, tx * d, ty * d); c.globalAlpha = 1;
     }
     for (const s of this.slams) if (s.on) {
       const f = s.t / FALL;
@@ -141,13 +143,13 @@ export class Effects {
       }
       c.globalAlpha = 1;
     }
-    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; c.wordSpacing = '-0.3em';
     for (const f of this.flies) if (f.on) {
       const u = f.t / 1.15, e = 1 - (1 - u) * (1 - u), s = f.size * (u < 0.1 ? 0.7 + u * 4 : 1.1 - Math.min(0.1, (u - 0.1) * 0.8));
       c.globalAlpha = Math.min(1, (1 - u) * 2.6); c.font = `700 ${s.toFixed(1)}px ${MONO}`;
       const y = f.y - e * l.P * 0.62; c.strokeStyle = p.paper; c.lineWidth = s * 0.28; c.strokeText(f.text, f.x, y); c.fillStyle = f.red ? p.red : p.ink; c.fillText(f.text, f.x, y);
     }
-    c.globalAlpha = 1;
+    c.globalAlpha = 1; c.wordSpacing = '0px';
     const b = this.big;
     if (b) {
       const e = Math.min(1, b.t / 0.15), z = this.calm ? 1 : 1 + (1 - e * e) * 1.7 - (b.t > 0.15 ? Math.max(0, 0.06 - (b.t - 0.15) * 0.5) : 0);
@@ -159,7 +161,8 @@ export class Effects {
 }
 const FALL = 0.075;
 
-function imprint(lines: string[], maxW: number, maxH: number, dpr: number, color: string, under: string, veil = 0.9): HTMLCanvasElement {
+/** Rubber-stamp image: double frame, capitals, missing ink. */
+export function imprint(lines: string[], maxW: number, maxH: number, dpr: number, color: string, under: string, veil = 0.9): HTMLCanvasElement {
   const [, m] = makeCanvas(1, 1);
   m.font = `700 100px ${SANS}`;
   let tw = 0;

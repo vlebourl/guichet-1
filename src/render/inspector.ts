@@ -1,5 +1,6 @@
 import type { Ctx, Palette } from './ink';
 import type { Layout } from './layout';
+import { drawBubble } from './bubble';
 import { drawInspector } from './figures';
 
 const CROSS_SECONDS = 8;
@@ -9,11 +10,14 @@ export class Inspector {
   private t = 0; private len = 0; private dir = 1; private caught = -1;
   private px = new Float32Array(6); private py = new Float32Array(6); private n = 0;
 
-  start(l: Layout): boolean {
+  /** What his speech bubble says, if anything. */
+  private say = '';
+  start(l: Layout, say = ''): boolean {
     if (this.on) return false;
-    const right = Math.random() < 0.5, r1 = Math.floor(Math.random() * l.rows), r2 = (r1 + 1 + Math.floor(Math.random() * (l.rows - 1))) % l.rows;
-    const v = 2 + Math.floor(Math.random() * 2), H = (r: number) => l.oy + l.C * 0.85 + (r + 1) * l.P, a = l.ox - l.wall - l.hf * 1.5, b = l.ox + l.W + l.wall + l.hf * 1.5;
-    this.h = Math.max(31, l.hf * 1.85); this.n = 4; this.t = 0; this.caught = -1; this.on = true;
+    this.say = say;
+    const right = Math.random() < 0.5, r1 = Math.floor(Math.random() * l.rows), r2 = l.rows > 1 ? (r1 + 1 + Math.floor(Math.random() * (l.rows - 1))) % l.rows : r1;
+    const v = l.cols > 3 ? 2 + Math.floor(Math.random() * 2) : 1, H = (r: number) => l.oy + l.C * 0.85 + (r + 1) * l.P, a = l.ox - l.wall - l.hf * 1.5, b = l.ox + l.W + l.wall + l.hf * 1.5;
+    this.h = Math.max(31, Math.min(64, l.hf * 1.85)); this.n = 4; this.t = 0; this.caught = -1; this.on = true;
     this.px[0] = right ? a : b; this.px[1] = this.px[2] = l.ox + l.C / 2 + v * l.P; this.px[3] = right ? b : a;
     this.py[0] = this.py[1] = H(r1); this.py[2] = this.py[3] = H(r2);
     this.len = 0;
@@ -57,5 +61,6 @@ export class Inspector {
     c.globalAlpha = 0.86; c.fillStyle = p.paper; c.beginPath(); c.arc(this.x, cy, r, 0, 7); c.fill(); c.globalAlpha = 1;
     c.strokeStyle = p.red; c.lineWidth = l.lw * 1.35; c.setLineDash([r * 0.32, r * 0.2]); c.lineDashOffset = -t * 22; c.beginPath(); c.arc(this.x, cy, r, 0, 7); c.stroke(); c.setLineDash([]);
     drawInspector(c, p, this.x, this.y + h * 0.04, h, t, this.dir, l.lw);
+    if (this.say) drawBubble(c, l, p, this.say, this.x, cy - r, h * 1.6, p.red);
   }
 }
