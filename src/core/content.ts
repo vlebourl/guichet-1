@@ -11,11 +11,11 @@ const room = (r: Partial<RoomDef> & Pick<RoomDef, 'id' | 'chapter' | 'cost'>): R
 export const ROOMS: Record<RoomId, RoomDef> = {
   guichet: room({ id: 'guichet', chapter: 0, cost: 10, growth: 1.7, levelCost: 28, fee: 1, thick: 0.1, annoy: 3, minutes: 20 }),
   attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -5, minutes: 90, fee: 1 }),
-  photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 1, thickMul: 1.5, annoy: 4, minutes: 15 }),
+  photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 4, thickMul: 1.5, annoy: 4, minutes: 15 }),
   identite: room({ id: 'identite', chapter: 0, cost: 900, growth: 2, fee: 5, thick: 0.05, annoy: 4, minutes: 25 }),
   a38: room({ id: 'a38', chapter: 0, cost: 4000, growth: 2.6, fee: 18, thick: 0.1, annoy: 6, minutes: 38 }),
   plante: room({ id: 'plante', chapter: 0, cost: 1500, growth: 3, annoy: 0, minutes: 0, passive: true }),
-  cafe: room({ id: 'cafe', chapter: 0, cost: 6000, growth: 3, annoy: -4, minutes: 10, fee: 1, thickMul: 1.15 }),
+  cafe: room({ id: 'cafe', chapter: 0, cost: 6000, growth: 3, annoy: -4, minutes: 10, fee: 10, thickMul: 1.15 }),
   archives: room({ id: 'archives', chapter: 0, cost: 25000, growth: 2.4, fee: 6, thick: 0.1, annoy: 5, minutes: 240 }),
   reclamations: room({ id: 'reclamations', chapter: 1, cost: 2e5, growth: 2.4, fee: 4, annoy: 2, minutes: 45 }),
   ferme: room({ id: 'ferme', chapter: 2, cost: 1e6, growth: 4, fee: 3, thickMul: 1.6, annoy: 12, minutes: 480 }),

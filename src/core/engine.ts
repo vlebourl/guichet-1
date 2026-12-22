@@ -151,6 +151,13 @@ export function levelMul(lvl: number): number {
   return n * (n < 10 ? 1 : n < 25 ? 2 : 4 * 2 ** Math.floor(Math.log2(n / 25)));
 }
 
+/** Next level at which the fees of an office double, if any. A plant collects nothing. */
+export function nextDouble(id: RoomId, lvl: number): number | null {
+  if (ROOMS[id].passive) return null;
+  for (let at = 10; at <= MAX_LEVEL; at = at === 10 ? 25 : at * 2) if (lvl < at) return at;
+  return null;
+}
+
 export function simulateRoute(ctx: RouteContext, route: number[], patienceMax: number): RouteResult {
   return walkVisitors(ctx, route, [patienceMax])[0];
 }

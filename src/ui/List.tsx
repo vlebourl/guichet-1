@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { arrival, bulk, buy, content, deny, game, lang, money, news, numbers, openForm, projectNow, quote, seen, structure, t, type Bulk, type Item } from '../app';
-import { canPromote, canReform, cerfaGain, derive, gainOf, nextUp, visibleServices, type Upcoming } from '../core/engine';
+import { canPromote, canReform, cerfaGain, derive, gainOf, nextDouble, nextUp, visibleServices, type Upcoming } from '../core/engine';
 import { num } from '../core/format';
 import type { RoomId } from '../core/types';
 import { cerfaRise } from './panels/Reform';
@@ -12,7 +12,7 @@ const BULKS: Bulk[] = [1, 10, 100, 'max'];
 
 // ---------- what a purchase brings ----------
 let stamp = '';
-interface Gain { value: number; cracks: number }
+interface Gain { value: number; income: number; cracks: number }
 const known = new Map<string, Gain>();
 /** Measured by the engine, once per change of the building. */
 function gain(x: Item, n: number): Gain {
@@ -21,21 +21,25 @@ function gain(x: Item, n: number): Gain {
   let g = known.get(key);
   if (!g) {
     const m = gainOf(game(), x.kind === 'project' ? x : { ...x, n });
-    known.set(key, g = { value: m.valuePerVisitor, cracks: m.crackShare });
+    known.set(key, g = { value: m.valuePerVisitor, income: m.income, cracks: m.crackShare });
   }
   return g;
 }
 function brings(x: Item, n: number): string {
   const s = game(), ui = t(), all = content();
+  // Side by side, everything is counted in the same money per second: the best deal can be read off.
+  if (x.kind === 'agent' && crowded()) return ui.moreIncome(money(gain(x, n).income));
   if (x.kind === 'agent') {
     const more = derive({ ...s, run: { ...s.run, agents: s.run.agents + n } }).flow - numbers().flow;
     return ui.moreVisitors(num(more, lang.value), more);
   }
-  const { value, cracks } = gain(x, n), now = numbers().crackShare;
+  const { value, income, cracks } = gain(x, n), now = numbers().crackShare;
   // What calms people down says so in people.
   if (cracks < -0.005 && seen('patience')) return ui.fewerCracks(Math.round(now * 100), Math.round((now + cracks) * 100));
   if (x.kind === 'project') return all.projects[x.id].effect;
-  return value > 0.04 ? ui.moreMoney(money(value)) : all.rooms[x.id].effect;
+  if (value <= 0.04) return all.rooms[x.id].effect;
+  const level = s.run.levels[x.id], at = level ? nextDouble(x.id, level) : null;
+  return (crowded() ? ui.moreIncome(money(income)) : ui.moreMoney(money(value))) + (at ? ` · ${ui.doubleAt(at)}` : '');
 }
 
 // ---------- order ----------
