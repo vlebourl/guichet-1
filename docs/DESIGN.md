@@ -1,5 +1,7 @@
 # Guichet 1 — document de conception
 
+> Le déroulé et l'interface sont définis par [SIMPLICITE.md](SIMPLICITE.md), qui prime sur ce document. Celui-ci reste valable pour la direction artistique, les échelons et le découpage du code.
+
 > **Trace le pire parcours du monde.** Chaque tampon rapporte, chaque détour aussi. Mais si l'usager craque avant la sortie, il ne paie pas.
 
 Jeu incrémental gratuit, français et anglais, au doigt ou à la souris. Navigateur, application installable (iPhone, Android), applications Mac, Windows et Android. Ni pub, ni achat, ni compte, ni collecte de données, ni serveur.

@@ -2,7 +2,7 @@
 
 ## Français
 
-Guichet 1 est un jeu incrémental gratuit. Pose des guichets, trace le parcours des usagers et encaisse à la sortie, si leur patience tient jusque-là. La progression est sauvegardée sur cet appareil.
+**Construis la pire administration du monde.** Un guichet, une file, un tampon. Embauche des agents, ajoute des formulaires, et découvre ce que tu fabriques vraiment : du temps perdu. Jeu incrémental gratuit, sans publicité, sans compte, sans collecte de données. La progression est sauvegardée sur cet appareil.
 
 [Jouer en ligne](https://vlebourl.github.io/guichet-1/) · [Télécharger une version](https://github.com/vlebourl/guichet-1/releases)
 
@@ -14,7 +14,7 @@ Guichet 1 est un jeu incrémental gratuit. Pose des guichets, trace le parcours 
 
 ## English
 
-Guichet 1 is a free incremental game. Place service counters, draw a route through them, and collect at the exit if your visitors still have some patience left. Progress is saved on this device.
+**Build the worst office in the world.** One counter, one queue, one rubber stamp. Hire clerks, add paperwork, and find out what you are really producing: wasted time. A free incremental game with no ads, no account and no data collection. Progress is saved on this device.
 
 [Play online](https://vlebourl.github.io/guichet-1/) · [Download a release](https://github.com/vlebourl/guichet-1/releases)
 
