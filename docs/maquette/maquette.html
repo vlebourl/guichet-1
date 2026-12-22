@@ -1,0 +1,74 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap');
+.wrap{display:flex;justify-content:center}
+.f{--p:#F3EAD3;--p2:#E6DABC;--i:#1D1B1A;--r:#C8281E;--b:#2B4C8C;width:100%;max-width:390px;background:var(--p);color:var(--i);padding:12px;box-sizing:border-box;font-family:'Archivo Narrow',sans-serif;font-size:13px;line-height:1.25;border-radius:var(--radius);position:relative;overflow:hidden}
+.f *{box-sizing:border-box}.t{font-family:'Courier Prime',monospace}
+.top{display:flex;justify-content:space-between;font-size:11px;border-bottom:1.5px solid var(--i);padding-bottom:4px}
+.m{display:flex;justify-content:space-between;align-items:flex-end;padding:8px 0 6px}
+.m b{font:700 32px/1 'Courier Prime',monospace}.m span{font:700 15px 'Courier Prime',monospace}
+.case{border:1.5px solid var(--i);padding:5px 8px;margin-bottom:8px}
+.bar{height:9px;border:1.5px solid var(--i);margin-top:4px}.bar i{display:block;height:100%;width:62%;background:repeating-linear-gradient(115deg,var(--i) 0 2px,transparent 2px 5px)}
+.row{display:flex;justify-content:space-between;gap:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.fiche{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--i);margin:8px 0}
+.fiche div{padding:4px 6px;border-right:1px dotted var(--i);font-size:11px}.fiche div:last-child{border:0}.fiche b{display:block;font:700 16px 'Courier Prime',monospace}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tools div{height:44px;border:1.5px solid var(--i);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+.tools .on{background:var(--b);color:var(--p);border-color:var(--b)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;border-top:1.5px solid var(--i)}.tabs div{text-align:center;padding:10px 0 2px;font-size:12px;font-weight:600}
+</style></head><body><div class="wrap"><div class="f">
+<div class="top"><span>Formulaire n° 00001*01</span><span>Mairie annexe de Trou-sur-Loire</span></div>
+<div class="m"><b id="cash">12 480 €</b><span>+38 € par seconde</span></div>
+<div class="case"><div class="row"><span>Temps perdu par l'humanité</span><span class="t">3,2 siècles</span></div><div class="bar"><i></i></div></div>
+<svg id="s" viewBox="0 0 366 372" aria-label="Plan du bâtiment"></svg>
+<div class="fiche"><div>Étapes<b>10 / 10</b></div><div>Patience<b>4 / 38</b></div><div>Dossier<b>71 €</b></div><div style="color:var(--r)">Craquent<b>14 %</b></div></div>
+<div class="tools"><div>Tampon</div><div class="on">Stylo</div><div>Démolir</div></div>
+<div class="tabs"><div>Services</div><div>Règlement</div><div>Réforme</div><div>Note du jour</div><div>Dossier</div></div>
+</div></div><script>
+const I='#1D1B1A',P='#F3EAD3',R='#C8281E',B='#2B4C8C',N='http://www.w3.org/2000/svg',s=document.getElementById('s');
+const W=60,G=13,X0=13,Y0=34,H=62,GY=17;
+const mk=(t,a,p=s,x)=>{const e=document.createElementNS(N,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e};
+const x=c=>X0+c*(W+G),y=r=>Y0+r*(H+GY);
+const L=(d,g,o={})=>mk('path',{d,fill:'none',stroke:I,'stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round',...o},g);
+const art={
+ 'Guichet':g=>{L('M8 40H52M10 40V14H50V40M30 14V24',g);mk('circle',{cx:30,cy:28,r:5,fill:'none',stroke:I,'stroke-width':1.6},g);L('M22 40Q30 32 38 40',g);L('M13 18l5 5M13 23l8 8',g,{'stroke-width':1})},
+ 'Attente':g=>{for(const a of[8,24,40])L(`M${a} 20V34H${a+11}V42M${a} 34V42`,g);L('M22 12h16M30 8v4',g,{'stroke-width':1.2})},
+ 'Copieuse':g=>{L('M12 22H48V42H12ZM16 22L20 12H46L44 22M12 30H48',g);mk('rect',{x:17,y:33,width:16,height:4,fill:I},g);L('M48 26l6 3v5l-6-2',g)},
+ 'A38':g=>{mk('text',{x:30,y:36,'text-anchor':'middle','font-size':24,'font-weight':700,'font-family':'Courier Prime,monospace',fill:R},g,'A38');L('M8 41H52M12 14H48',g)},
+ 'Identité':g=>{L('M10 14H50V41H10ZM32 21H45M32 27H45M32 33H41',g);mk('circle',{cx:21,cy:23,r:4.5,fill:I},g);L('M14 36Q21 26 28 36Z',g,{fill:I})},
+ 'Archives':g=>{for(const a of[10,20,30])L(`M10 ${a+1}H50V${a+11}H10ZM26 ${a+6}h8`,g)},
+};
+const rooms=[[0,0,'Guichet'],[2,0,'Attente'],[3,0,'Copieuse'],[1,1,'Identité'],[4,1,'Guichet'],[0,2,'Copieuse'],[2,2,'A38'],[3,2,'Guichet'],[1,3,'Archives'],[4,3,'Attente']];
+mk('rect',{x:2,y:Y0-13,width:362,height:4*H+3*GY+28,fill:'#E6DABC',stroke:I,'stroke-width':2.4});
+for(let r=0;r<4;r++)for(let c=0;c<5;c++)if(!rooms.some(q=>q[0]==c&&q[1]==r))mk('rect',{x:x(c),y:y(r),width:W,height:H,fill:'none',stroke:I,'stroke-width':1,'stroke-dasharray':'2 4',opacity:.55});
+const G1=mk('g',{}),pen=mk('g',{}),ink=mk('g',{}),men=mk('g',{}),nums=mk('g',{}),fx=mk('g',{});
+rooms.forEach(([c,r,n])=>{const g=mk('g',{transform:`translate(${x(c)} ${y(r)})`},G1);mk('path',{d:`M0 1L${W} 0L${W-1} ${H}L1 ${H-1}Z`,fill:P,stroke:I,'stroke-width':2},g);art[n](g);mk('text',{x:W/2,y:56,'text-anchor':'middle','font-size':11,'font-weight':600,'font-family':'Archivo Narrow',fill:I},g,n)});
+mk('rect',{x:4,y:Y0-16,width:30,height:6,fill:P});mk('text',{x:40,y:14,'font-size':12,'font-weight':700,fill:I},s,'ENTRÉE');
+const by=Y0+4*H+3*GY+15;mk('rect',{x:330,y:by-4,width:28,height:7,fill:P});mk('text',{x:322,y:by+16,'text-anchor':'end','font-size':12,'font-weight':700,fill:I},s,'SORTIE ET CAISSE');
+const order=[0,3,1,2,4,7,6,5,8,9];// room indexes
+let pts=[[18,2,0],[7,2+Y0-8,0]],prev=null;const stops=[];
+order.forEach((k,n)=>{const[c,r]=rooms[k],o=(n%3-1)*3,dx=x(c)+W/2+o,dy=y(r)+H+GY/2+o*.8;
+ const last=pts[pts.length-1],gx=(c*2<4?x(c)-G/2:x(c)-G/2)+o*.6;
+ if(Math.abs(last[1]-dy)>9){pts.push([gx,last[1],0],[gx,dy,0])}else pts.push([last[0],dy,0]);
+ pts.push([dx,dy,1]);stops.push([dx,dy,k])});
+pts.push([x(4)+W/2+8,pts[pts.length-1][1],0],[344,by+22,0]);
+let d='M';pts.forEach((p,i)=>d+=(i?'L':'')+(p[0]+Math.sin(i*7)*.9).toFixed(1)+' '+(p[1]+Math.cos(i*5)*.9).toFixed(1));
+L(d,pen,{stroke:B,'stroke-width':2.4,opacity:.85});
+stops.forEach((p,i)=>{const q=rooms[p[2]],nx=x(q[0])+3,ny=y(q[1])+2;mk('circle',{cx:nx,cy:ny,r:8,fill:B},nums);mk('text',{x:nx,y:ny+3.6,'text-anchor':'middle','font-size':10,'font-weight':700,fill:P},nums,i+1)});
+const tl=[];let T=0;for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]),q=l/70;tl.push([T,T+q,i]);T+=q;if(pts[i][2])T+=.45}
+const n=46,ag=[];for(let i=0;i<n;i++){const g=mk('g',{},men),b=mk('g',{},g);mk('circle',{cx:0,cy:-11,r:2.7,fill:I},b);mk('path',{d:'M-2.6 -8H2.6L2 -2H-2Z',fill:I},b);const legs=L('M-1 -2V2M1.2 -2V2',b,{'stroke-width':1.3});const pa=mk('rect',{x:2,y:-8,width:5,height:2,fill:P,stroke:I,'stroke-width':.9},b);ag.push({g,b,pa,legs,o:i/n*T,crack:i%7==3,done:-1})}
+const pop=(X,Y,t,c,z=13,rot=-9)=>{const e=mk('text',{x:X,y:Y,'text-anchor':'middle','font-size':z,'font-weight':700,'font-family':'Courier Prime,monospace',fill:c,transform:`rotate(${rot} ${X} ${Y})`},fx,t);const t0=performance.now();e._f=k=>{const a=(k-t0)/1000;if(a>1){e.remove();return}e.setAttribute('y',Y-a*(c==R?2:16));e.setAttribute('opacity',a<.6?1:(1-a)/.4)}};
+const w=['VU','REÇU','INCOMPLET','REFAIRE','VU'];let money=12480,k0=0;
+function fr(now){const t=now/1000;
+ for(const a of ag){let u=(t+a.o)%T;if(a.crack&&u>T*.8){if(a.done!=9&&a.lx){a.done=9;pop(Math.max(30,a.lx),a.ly-10,'AAAH !',R,12,8)}a.g.setAttribute('opacity',0);continue}
+  a.g.setAttribute('opacity',1);let q=tl[0];for(const z of tl)if(u>=z[0])q=z;const f=Math.min(1,(u-q[0])/(q[1]-q[0])),A=pts[q[2]-1],C=pts[q[2]],X=A[0]+(C[0]-A[0])*f,Y=A[1]+(C[1]-A[1])*f;a.lx=X;a.ly=Y;
+  const wk=f<1?Math.sin(t*16+a.o*9):0;a.g.setAttribute('transform',`translate(${X.toFixed(1)} ${(Y+3-Math.abs(wk)).toFixed(1)}) rotate(${(u/T*13).toFixed(0)})`);
+  a.legs.setAttribute('d',`M-1 -2L${-1-wk*1.6} 2M1.2 -2L${1.2+wk*1.6} 2`);const h=1.5+u/T*10;a.pa.setAttribute('height',h);a.pa.setAttribute('y',-6-h);
+  if(f==1&&a.done!=q[2]&&C[2]){a.done=q[2];if(Math.random()<.35){const st=stops.find(v=>v[0]==C[0]&&v[1]==C[1]),rm=rooms[st[2]];pop(x(rm[0])+W/2,y(rm[1])+34,w[Math.random()*5|0],R,14,-14+Math.random()*12)}}
+  if(q[2]==pts.length-1&&f>.9&&a.done!=99){a.done=99;money+=71;pop(330,by+4,'+71 €',I,13,0)}
+  if(u<.3)a.done=-1}
+ for(const e of[...fx.children])e._f(now);
+ if(now-k0>200){k0=now;document.getElementById('cash').textContent=money.toLocaleString('fr-FR')+' €'}
+ requestAnimationFrame(fr)}
+requestAnimationFrame(fr);
+</script></body></html>

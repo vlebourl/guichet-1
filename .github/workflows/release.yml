@@ -1,0 +1,194 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag (vX.Y.Z)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  bundle:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-15
+          - platform: windows
+            runner: windows-2025
+          - platform: android
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Set bundle version
+        shell: bash
+        run: |
+          node --input-type=module - <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = 'src-tauri/tauri.conf.json';
+          const config = JSON.parse(readFileSync(path, 'utf8'));
+          config.version = process.env.RELEASE_TAG.slice(1);
+          writeFileSync(path, JSON.stringify(config));
+          JS
+      - name: Build universal macOS DMG
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          npx tauri build --target universal-apple-darwin --bundles dmg
+          bundle=src-tauri/target/universal-apple-darwin/release/bundle
+          app="$bundle/macos/Guichet 1.app"
+          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/guichet-1"
+          codesign --verify --deep --strict "$app"
+          mkdir release
+          mv "$bundle"/dmg/*.dmg "release/Guichet-1-${RELEASE_TAG}-macos-universal.dmg"
+      - name: Build Windows x64 NSIS installer
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+          mkdir release
+          mv src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe "release/Guichet-1-${RELEASE_TAG}-windows-x64.exe"
+      - name: Prepare Android SDK and project
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          sdkmanager --install 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;27.1.12297006'
+          export NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
+          echo "NDK_HOME=$NDK_HOME" >> "$GITHUB_ENV"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+          npx tauri android init --ci --skip-targets-install
+          python3 src-tauri/prepare-android.py
+      - name: Build and verify signed universal APK
+        if: matrix.platform == 'android'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GRADLE_OPTS: -Dorg.gradle.daemon=false
+        run: |
+          signing=debug
+          if [[ -n "$ANDROID_KEYSTORE_B64" && -n "$ANDROID_KEYSTORE_PASSWORD" && -n "$ANDROID_KEY_ALIAS" ]]; then
+            keystore_dir=$(mktemp -d /dev/shm/guichet-signing.XXXXXX)
+            trap 'rm -rf -- "$keystore_dir"' EXIT
+            export GUICHET_ANDROID_KEYSTORE="$keystore_dir/android.keystore"
+            umask 077
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$GUICHET_ANDROID_KEYSTORE"
+            unset ANDROID_KEYSTORE_B64
+            signing=release
+          elif [[ -n "$ANDROID_KEYSTORE_B64$ANDROID_KEYSTORE_PASSWORD$ANDROID_KEY_ALIAS" ]]; then
+            echo '::error::Set all three Android signing secrets or leave all three unset.'
+            exit 1
+          else
+            echo '::warning::This APK uses Gradle’s debug signing key. It is for testing and may require uninstalling before an update.'
+          fi
+          npx tauri android build --apk --ci
+          shopt -s globstar nullglob
+          apks=(src-tauri/gen/android/app/build/outputs/apk/**/app-universal-release.apk)
+          [[ ${#apks[@]} -eq 1 ]]
+          apk=${apks[0]}
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose "$apk"
+          apkanalyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          [[ $("$apkanalyzer" manifest application-id "$apk") == fr.lebourlot.guichet1 ]]
+          permissions=$("$apkanalyzer" manifest permissions "$apk")
+          [[ "$permissions" != *android.permission.INTERNET* ]]
+          apk_listing=$(unzip -Z1 "$apk")
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            [[ "$apk_listing" == *"lib/$abi/libguichet_1_lib.so"* ]]
+          done
+          mkdir release
+          mv "$apk" "release/Guichet-1-${RELEASE_TAG}-android-universal-${signing}.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: guichet-${{ matrix.platform }}
+          path: release/*
+          if-no-files-found: error
+
+  publish:
+    needs: bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: guichet-*
+          path: release
+          merge-multiple: true
+      - name: Publish installers and SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: release
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(*.dmg *.exe *.apk)
+          [[ ${#files[@]} -eq 3 ]]
+          sha256sum -- "${files[@]}" > SHA256SUMS.txt
+          status=$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft' 2>/dev/null || true)
+          if [[ "$status" == false ]]; then
+            echo '::error::A published release already exists for this tag.'
+            exit 1
+          fi
+          if [[ "$status" != true ]]; then
+            gh release create "$RELEASE_TAG" --verify-tag --draft --generate-notes
+          fi
+          warning='Android: APK signé avec une clé de débogage / debug-signed APK. Une mise à jour peut nécessiter une désinstallation / upgrading may require uninstalling.'
+          notes=$(gh release view "$RELEASE_TAG" --json body --jq '.body')
+          updated_notes=$notes
+          old_signing=debug
+          if [[ -f "Guichet-1-${RELEASE_TAG}-android-universal-debug.apk" ]]; then
+            old_signing=release
+            [[ "$notes" == "$warning"* ]] || updated_notes="$warning"$'\n\n'"$notes"
+          elif [[ "$notes" == "$warning"$'\n\n'* ]]; then
+            updated_notes=${notes#"$warning"$'\n\n'}
+          fi
+          old_apk="Guichet-1-${RELEASE_TAG}-android-universal-${old_signing}.apk"
+          assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name')
+          if [[ $'\n'"$assets"$'\n' == *$'\n'"$old_apk"$'\n'* ]]; then
+            gh release delete-asset "$RELEASE_TAG" "$old_apk" --yes
+          fi
+          if [[ "$updated_notes" != "$notes" ]]; then
+            printf '%s\n' "$updated_notes" > "$RUNNER_TEMP/guichet-release-notes.md"
+            gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/guichet-release-notes.md"
+          fi
+          gh release upload "$RELEASE_TAG" "${files[@]}" SHA256SUMS.txt --clobber
+          gh release edit "$RELEASE_TAG" --draft=false

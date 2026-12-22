@@ -1,4 +1,4 @@
-import type { ChapterDef, DecreeId, LawDef, LawId, RoomDef, RoomId, UpgradeDef, UpgradeId, VisitorDef } from './types';
+import type { ChapterDef, ConstantDef, ConstantId, DecreeId, LawDef, LawId, RoomDef, RoomId, UpgradeDef, UpgradeId, VisitorDef } from './types';
 
 export const COLS = 5;
 export const SAVE_VERSION = 1;
@@ -10,7 +10,7 @@ const room = (r: Partial<RoomDef> & Pick<RoomDef, 'id' | 'chapter' | 'cost'>): R
 
 export const ROOMS: Record<RoomId, RoomDef> = {
   guichet: room({ id: 'guichet', chapter: 0, cost: 10, growth: 1.7, levelCost: 15, fee: 1, thick: 0.1, annoy: 3, minutes: 20 }),
-  attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -8, minutes: 90, fee: 0.2 }),
+  attente: room({ id: 'attente', chapter: 0, cost: 60, growth: 2.6, annoy: -5, minutes: 90, fee: 0.2 }),
   photocopieuse: room({ id: 'photocopieuse', chapter: 0, cost: 250, growth: 3.2, fee: 0.5, thickMul: 1.25, annoy: 4, minutes: 15 }),
   identite: room({ id: 'identite', chapter: 0, cost: 900, growth: 2, fee: 1.6, thick: 0.05, annoy: 4, minutes: 25 }),
   a38: room({ id: 'a38', chapter: 0, cost: 4000, growth: 2.6, fee: 12, thick: 0.1, annoy: 6, minutes: 38 }),
@@ -28,19 +28,19 @@ export const ROOM_IDS = Object.keys(ROOMS) as RoomId[];
 
 /** Goals and multipliers are tuned with tools/balance.ts. */
 export const CHAPTERS: ChapterDef[] = [
-  { id: 0, rows: 4, blocked: [], rule: 'aucune', goal: 5e5, moneyMul: 1, timeMul: 1, costMul: 1 },
-  { id: 1, rows: 5, blocked: [6, 13, 16], rule: 'piliers', goal: 5e7, moneyMul: 3, timeMul: 3, costMul: 1 },
-  { id: 2, rows: 5, blocked: [], rule: 'escaliers', goal: 2e9, moneyMul: 10, timeMul: 10, costMul: 1 },
-  { id: 3, rows: 6, blocked: [12, 17], rule: 'norme', goal: 1e11, moneyMul: 40, timeMul: 30, costMul: 1 },
-  { id: 4, rows: 6, blocked: [], rule: 'veto', goal: 5e12, moneyMul: 200, timeMul: 100, costMul: 1 },
-  { id: 5, rows: 7, blocked: [11, 13, 21, 23], rule: 'vide', goal: 2e14, moneyMul: 1000, timeMul: 400, costMul: 1 },
-  { id: 6, rows: 7, blocked: [], rule: 'boucle', goal: AGE_OF_UNIVERSE_MIN, moneyMul: 5000, timeMul: 2000, costMul: 1 },
+  { id: 0, rows: 4, blocked: [], rule: 'aucune', goal: 3e8, moneyMul: 1, timeMul: 1, costMul: 1 },
+  { id: 1, rows: 5, blocked: [6, 13, 16], rule: 'piliers', goal: 1.9e10, moneyMul: 3, timeMul: 5, costMul: 1 },
+  { id: 2, rows: 5, blocked: [], rule: 'escaliers', goal: 3e11, moneyMul: 10, timeMul: 14, costMul: 1 },
+  { id: 3, rows: 6, blocked: [12, 17], rule: 'norme', goal: 9e12, moneyMul: 40, timeMul: 24, costMul: 1 },
+  { id: 4, rows: 6, blocked: [], rule: 'veto', goal: 1.25e14, moneyMul: 200, timeMul: 190, costMul: 1 },
+  { id: 5, rows: 7, blocked: [11, 13, 21, 23], rule: 'vide', goal: 1.15e15, moneyMul: 1000, timeMul: 900, costMul: 1 },
+  { id: 6, rows: 7, blocked: [], rule: 'boucle', goal: AGE_OF_UNIVERSE_MIN, moneyMul: 5000, timeMul: 2400, costMul: 1 },
 ];
 
 export const VISITORS: VisitorDef[] = [
   { id: 'usager', chapter: 0, weight: 60, patience: 1, pay: 1 },
   { id: 'mamie', chapter: 0, weight: 14, patience: 1.8, pay: 0.8 },
-  { id: 'presse', chapter: 0, weight: 14, patience: 0.6, pay: 3 },
+  { id: 'presse', chapter: 0, weight: 14, patience: 0.45, pay: 3 },
   { id: 'etudiant', chapter: 0, weight: 12, patience: 1.2, pay: 0.5 },
   { id: 'touriste', chapter: 1, weight: 10, patience: 0.8, pay: 2 },
   { id: 'notaire', chapter: 2, weight: 6, patience: 1.4, pay: 4 },
@@ -83,3 +83,16 @@ export const DECREES: DecreeId[] = [
   'rectoverso', 'numerisation', 'zeropapier', 'canicule', 'greve', 'journeeportes',
   'moquette', 'horaires', 'audit', 'pontdemai', 'cafegratuit', 'signature',
 ];
+
+// Quanta and repeatable prices grow together across universes.
+export const CONSTANTS: Record<ConstantId, ConstantDef> = {
+  planck: { id: 'planck', cost: 1, growth: 2, max: Infinity },
+  lumiere: { id: 'lumiere', cost: 2, growth: 2, max: Infinity },
+  entropie: { id: 'entropie', cost: 2, growth: 2, max: Infinity },
+  gravitation: { id: 'gravitation', cost: 4, growth: 2, max: 5 },
+  hasard: { id: 'hasard', cost: 25, growth: 1, max: 1 },
+  inflation: { id: 'inflation', cost: 3, growth: 2, max: 8 },
+  raccourci: { id: 'raccourci', cost: 8, growth: 3, max: 5 },
+  vide: { id: 'vide', cost: 2, growth: 2, max: 8 },
+};
+export const CONSTANT_IDS = Object.keys(CONSTANTS) as ConstantId[];

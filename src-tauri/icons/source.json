@@ -1,0 +1,6 @@
+{
+  "default": "../../public/icons/stamp.svg",
+  "bg_color": "#F3EAD3",
+  "android_fg": "android-foreground.svg",
+  "android_fg_scale": 100
+}

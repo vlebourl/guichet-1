@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guichet 1 · Démonstration audio</title>
+  <style>
+    body { max-width: 46rem; margin: 3rem auto; padding: 0 1rem; background: #f3ead3; color: #1d1b1a; font: 1rem system-ui; }
+    label { display: block; margin: .6rem 0; }
+    button { min-height: 44px; margin: .2rem; padding: .3rem .8rem; border: 2px solid #c8281e; color: inherit; background: transparent; }
+  </style>
+</head>
+<body>
+  <h1>Démonstration audio</h1>
+  <button id="unlock">Activer le son</button>
+  <label>Échelon <select id="chapter"></select></label>
+  <label>Effets <input id="sound" type="range" min="0" max="1" step="0.01" value="0.75"></label>
+  <label>Musique <input id="music" type="range" min="0" max="1" step="0.01" value="0.38"></label>
+  <label>Intensité du tampon <input id="intensity" type="range" min="0" max="1" step="0.01" value="1"></label>
+  <div id="effects"></div>
+  <script type="module">
+    import { createAudio } from './audio.ts';
+    const audio = createAudio();
+    const byId = (id) => document.getElementById(id);
+    const volume = () => audio.setVolumes(byId('sound').valueAsNumber, byId('music').valueAsNumber);
+    byId('unlock').onclick = () => audio.unlock();
+    byId('sound').oninput = byId('music').oninput = volume;
+    for (let chapter = 0; chapter <= 6; chapter++) byId('chapter').add(new Option(chapter, chapter));
+    byId('chapter').onchange = (event) => audio.setChapter(Number(event.target.value));
+    for (const effect of ['stamp', 'cash', 'crack', 'place', 'remove', 'step', 'undo', 'deny', 'buy', 'bell', 'zeal', 'inspector', 'reform', 'promotion', 'achievement', 'bigbang', 'page']) {
+      const button = document.createElement('button');
+      button.textContent = effect;
+      button.onclick = () => {
+        audio.unlock();
+        audio.play(effect, byId('intensity').valueAsNumber);
+      };
+      byId('effects').append(button);
+    }
+  </script>
+</body>
+</html>

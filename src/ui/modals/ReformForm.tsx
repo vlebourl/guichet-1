@@ -1,0 +1,89 @@
+import type { TargetedPointerEvent } from 'preact';
+import { useRef, useState } from 'preact/hooks';
+import { buzz, closeModal, content, game, lang, reform, sfx, t } from '../../app';
+import { CHAPTERS } from '../../core/content';
+import { canPromote, cerfaGain, quantaGain } from '../../core/engine';
+import { num } from '../../core/format';
+import type { DecreeId } from '../../core/types';
+import { Check, Leaf, Stamp } from '../kit';
+
+const FLOURISH = 'M22 58C34 18 46 14 44 40 42 66 30 70 40 52 52 32 62 40 60 54 58 66 72 56 78 44 84 34 88 48 84 56 92 40 104 38 100 54 112 30 124 40 116 56 134 28 150 44 138 58 160 46 190 50 226 38M30 72C90 62 150 64 214 60';
+
+function Signature({ signed, onSign }: { signed: boolean; onSign: (on: boolean) => void }) {
+  const ui = t(), [strokes, setStrokes] = useState<string[]>([]), [auto, setAuto] = useState(false), pen = useRef(0);
+  const at = (e: TargetedPointerEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return `${(e.clientX - r.left).toFixed(1)} ${(e.clientY - r.top).toFixed(1)}`;
+  };
+  const flourish = () => { setStrokes([]); setAuto(true); onSign(true); sfx('step'); };
+  return (
+    <>
+      <button type="button" class="sign" aria-pressed={signed}
+        onPointerDown={(e) => { if (auto) return; e.currentTarget.setPointerCapture(e.pointerId); pen.current = 1; setStrokes([...strokes, `M${at(e)}`]); }}
+        onPointerMove={(e) => { if (!pen.current) return; pen.current++; const p = at(e); setStrokes((all) => [...all.slice(0, -1), `${all[all.length - 1]}L${p}`]); }}
+        onPointerUp={() => { if (!pen.current) return; const drawn = pen.current; pen.current = 0; if (drawn > 6) { onSign(true); sfx('step'); } else if (!signed) flourish(); }}
+        onPointerCancel={() => { pen.current = 0; }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!signed) flourish(); } }}>
+        <svg aria-hidden="true">
+          {strokes.map((d, i) => <path key={i} d={d} />)}
+          {auto && <path class="auto" pathLength={1} d={FLOURISH} />}
+        </svg>
+        {!strokes.length && !auto ? <span class="hint"><b>{ui.signHere}</b>{ui.signHow}</span> : <span class="sr">{ui.signed}</span>}
+      </button>
+      {signed && <button type="button" class="quiet" onClick={() => { setStrokes([]); setAuto(false); onSign(false); }}>{ui.eraseSign}</button>}
+    </>
+  );
+}
+
+export function ReformForm() {
+  const s = game(), ui = t(), all = content(), l = lang.value, last = s.chapter === CHAPTERS.length - 1;
+  const promotable = canPromote(s), gain = cerfaGain(s), picks = 1 + s.constants.hasard;
+  const [promote, setPromote] = useState(promotable);
+  const [decrees, setDecrees] = useState<DecreeId[] | null>(null);
+  const [signed, setSigned] = useState(false), [error, setError] = useState(''), [stamped, setStamped] = useState(false);
+  const bang = promote && last, title = bang ? ui.formBigbang : promote ? ui.formPromotion : ui.formReform;
+  const toggle = (id: DecreeId) => {
+    setError('');
+    setDecrees((old) => {
+      if (picks === 1) return [id];
+      const now = old ?? [];
+      return now.includes(id) ? now.filter((x) => x !== id) : [...now, id].slice(-picks);
+    });
+  };
+  const submit = () => {
+    if (stamped) return;
+    const missing = !bang && !decrees ? ui.missingDecree : !signed ? ui.missingSign(bang ? 3 : 4) : '';
+    setError(missing);
+    if (missing) { sfx('deny'); return; }
+    setStamped(true); sfx('stamp'); buzz(40);
+    setTimeout(() => { if (!reform(bang ? [] : decrees, promote)) { setStamped(false); sfx('deny'); } }, game().settings.reducedMotion ? 250 : 800);
+  };
+  return (
+    <Leaf title={title} onClose={() => !stamped && closeModal()}>
+      <div class={`stack${stamped ? ' shake' : ''}`}>
+        <fieldset class="box frame">
+          <h3>1 · {ui.boxObject}</h3>
+          <Check type="radio" name="object" label={ui.optReform} sub={ui.optReformSub} checked={!promote} disabled={gain <= 0} onChange={() => setPromote(false)} />
+          {promotable && <Check type="radio" name="object" label={last ? ui.optBigbang : ui.optPromotion} sub={last ? ui.optBigbangSub : `${all.chapters[s.chapter + 1].name}, ${all.chapters[s.chapter + 1].place}`}
+            checked={promote} onChange={() => setPromote(true)} />}
+        </fieldset>
+        {bang ? <section class="box frame"><h3>2 · {ui.gains}</h3><p>{ui.bigbangGains(num(quantaGain(s), l))}</p><p class="tag">{ui.loses}{l === 'fr' ? '\u00a0' : ''}: {ui.bigbangLoses}</p></section> : (
+          <>
+            <section class="box frame"><h3>2 · {ui.boxCerfa}</h3><p class="big">{num(gain, l)}</p></section>
+            <fieldset class="box frame">
+              <h3>3 · {ui.boxDecree(picks)}</h3>
+              <p class="fine">{ui.boxDecreeSub}</p>
+              {s.offer.map((id) => <Check key={id} type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={all.decrees[id].name} sub={all.decrees[id].effect} checked={!!decrees?.includes(id)} onChange={() => toggle(id)} />)}
+              <Check type={picks === 1 ? 'radio' : 'checkbox'} name="decree" label={ui.noDecree} sub={ui.noDecreeSub} checked={decrees?.length === 0} onChange={() => { setError(''); setDecrees([]); }} />
+            </fieldset>
+          </>
+        )}
+        <section class="box frame"><h3>{bang ? 3 : 4} · {ui.boxSign}</h3><Signature signed={signed} onSign={(on) => { setSigned(on); setError(''); }} /></section>
+        <p class="error" role="alert">{error}</p>
+        <div class="stampline">{stamped ? <Stamp text={ui.approved} sub={ui.appName} slam /> : <span class="fine">{ui.adminOnly}</span>}</div>
+        <button type="button" class="buy seal wide" onClick={submit}>{ui.submit}</button>
+        <button type="button" class="quiet" onClick={closeModal}>{ui.cancel}</button>
+      </div>
+    </Leaf>
+  );
+}

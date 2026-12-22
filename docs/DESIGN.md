@@ -12,6 +12,16 @@ Jeu incrémental gratuit, français et anglais, au doigt ou à la souris. Naviga
 5. L'argent achète services, niveaux, règlements. Le **temps perdu par l'humanité** mesure l'avancement.
 6. **Réforme** (prestige) : on repart de zéro avec des **Cerfa** pour voter des lois permanentes, et un **décret** au choix parmi trois qui modifie la partie suivante.
 7. **Promotion** : 7 échelons, d'une mairie annexe au Bureau de la Création. Chacun change la grille et une règle. Au dernier, 13,8 milliards d'années perdues déclenchent le Big Bang. Puis l'univers n° 2 commence.
+
+### Trois couches de remise à zéro
+| Couche | Ce qui repart de zéro | Ce qu'on gagne |
+|---|---|---|
+| **Réforme** (plusieurs par jour) | argent, services, règlements | Cerfa, lois permanentes, un décret |
+| **Promotion** (tous les 1 à 4 jours) | idem | échelon suivant : plan, services, règle et ordre de grandeur nouveaux |
+| **Big Bang** (après 2 à 4 semaines, puis plus vite) | tout, lois et Cerfa compris | quanta, pour régler les **constantes physiques** de tous les univers suivants |
+
+Les univers sont sans limite : à partir du n° 2, chacun ajoute une **loi physique étrangère** (la règle d'un autre échelon, cumulée à celle en cours) et des objectifs plus élevés. Trois constantes n'ont pas de niveau maximal.
+
 8. **Note de service du jour** : une énigme quotidienne identique pour tous, à partager.
 
 Actif : taper sur les guichets (coup de tampon), remplir la jauge de zèle, attraper l'inspecteur de la simplification. Passif : tout tourne seul, hors ligne compris.

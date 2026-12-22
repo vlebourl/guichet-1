@@ -10,6 +10,8 @@ export type DecreeId =
   | 'moquette' | 'horaires' | 'audit' | 'pontdemai' | 'cafegratuit' | 'signature';
 export type VisitorId =
   | 'usager' | 'mamie' | 'presse' | 'etudiant' | 'touriste' | 'notaire' | 'philosophe' | 'fantome' | 'alien' | 'dieu';
+/** Third prestige layer: physical constants, bought with quanta after each Big Bang, kept forever. */
+export type ConstantId = 'planck' | 'lumiere' | 'entropie' | 'gravitation' | 'hasard' | 'inflation' | 'raccourci' | 'vide';
 export type RuleId = 'aucune' | 'piliers' | 'escaliers' | 'norme' | 'veto' | 'vide' | 'boucle';
 
 export interface RoomDef {
@@ -41,6 +43,8 @@ export interface ChapterDef {
 export interface VisitorDef { id: VisitorId; chapter: number; weight: number; patience: number; pay: number }
 export interface UpgradeDef { id: UpgradeId; cost: number; growth: number; max: number; chapter: number }
 export interface LawDef { id: LawId; cost: number; growth: number; max: number; chapter: number }
+
+export interface ConstantDef { id: ConstantId; cost: number; growth: number; max: number }
 
 export interface RunState {
   money: number; earned: number; seconds: number;
@@ -75,6 +79,8 @@ export interface GameState {
   ended: boolean;
   cerfa: number; cerfaTotal: number;
   laws: Record<LawId, number>;
+  quanta: number; quantaTotal: number;
+  constants: Record<ConstantId, number>;
   /** Decrees offered for the next reform. */
   offer: DecreeId[];
   achievements: string[];
@@ -105,6 +111,8 @@ export interface RouteResult {
 /** Everything the route simulation needs, so the campaign and the daily puzzle share it. */
 export interface RouteContext {
   rows: number; grid: (Tile | null)[]; blocked: number[]; rule: RuleId;
+  /** Foreign physical law added on top of the chapter rule from universe 2 onwards. */
+  extraRule?: RuleId;
   levels: Record<RoomId, number>;
   corridorFee: number; walkCost: number; annoyMul: number; dejaVu: number; plant: number;
   photoMul: number; feeMul: number; timeMul: number; crackKeep: number; cafeBoost: number;

@@ -1,5 +1,5 @@
 /** Interfaces between modules. Each module has one owner; change this file only in agreement with the integrator. */
-import type { DecreeId, Derived, GameState, LawId, RoomId, RouteContext, UpgradeId, VisitorId } from './core/types';
+import type { ConstantId, DecreeId, Derived, GameState, LawId, RoomId, RouteContext, RuleId, UpgradeId, VisitorId } from './core/types';
 
 // ---------- src/render/board.ts : export function createBoard(canvas, host): Board ----------
 export type Tool =
@@ -71,6 +71,9 @@ export interface ContentStrings {
   rooms: Record<RoomId, { name: string; short: string; effect: string; flavor: string }>;
   upgrades: Record<UpgradeId, { name: string; effect: string; flavor: string }>;
   laws: Record<LawId, { name: string; effect: string; flavor: string }>;
+  constants: Record<ConstantId, { name: string; effect: string; flavor: string }>;
+  /** Name and one-sentence rule of each foreign physical law (universe 2+), by RuleId. */
+  foreignRules: Record<RuleId, { name: string; rule: string }>;
   decrees: Record<DecreeId, { name: string; effect: string; flavor: string }>;
   visitors: Record<VisitorId, { name: string; flavor: string }>;
   chapters: { name: string; place: string; rule: string; intro: string; promoted: string }[];   // 7 entries
