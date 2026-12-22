@@ -410,3 +410,11 @@ describe('manual drawing', () => {
     expect(steps[2].pay).toBeCloseTo(steps[1].thickness / 2);
   });
 });
+
+it('la loi « budget » verse son crédit dès le vote', () => {
+  const s = E.newGame(0);
+  s.stats.reforms = 1; s.cerfa = 3;
+  const before = s.run.money;
+  expect(E.buyLaw(s, 'budget')).toBe(true);
+  expect(s.run.money).toBe(before + 100);
+});

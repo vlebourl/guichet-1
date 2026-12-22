@@ -54,11 +54,13 @@ export function rand(s: { seed: number }): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
+const startingBudget = (laws: Record<LawId, number>) => (laws.budget ? 100 * 10 ** (laws.budget - 1) : 0);
+
 export function newRun(_chapter: number, laws: Record<LawId, number>, decrees: DecreeId[] = []): RunState {
   const grid: RunState['grid'] = Array(COLS).fill(null);
   grid[0] = { room: 'guichet' };
   return {
-    money: laws.budget ? 100 * 10 ** (laws.budget - 1) : 0,
+    money: startingBudget(laws),
     earned: 0,
     seconds: 0,
     cols: 1,
@@ -633,8 +635,11 @@ export function buyLaw(s: GameState, id: LawId): boolean {
     def = LAWS[id];
   if (def.chapter > s.chapter && s.universe === 1) return false;
   if (s.laws[id] >= def.max || !(s.cerfa >= c && Number.isFinite(c))) return false;
+  const before = startingBudget(s.laws);
   s.cerfa -= c;
   s.laws[id]++;
+  // The credit is paid at once, so this law is never a wasted choice.
+  s.run.money += startingBudget(s.laws) - before;
   return true;
 }
 
