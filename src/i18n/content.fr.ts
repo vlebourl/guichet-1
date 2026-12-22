@@ -5,32 +5,32 @@ export const FR: ContentStrings = {
   rooms: {
     guichet: {
       name: 'Guichet', short: 'Guichet',
-      effect: 'Chaque usager paie un droit.',
+      effect: 'Chaque usager paie en passant.',
       flavor: 'Ouvert de 9 h à 11 h 45, sauf pendant les heures d’ouverture.',
     },
     attente: {
       name: 'Salle d’attente', short: 'Attente',
-      effect: 'Rend de la patience aux usagers.',
+      effect: 'Rend 5 de patience à chaque usager.',
       flavor: 'Le numéro 847 est appelé. Vous avez le 12. Le compteur ne recule jamais.',
     },
     photocopieuse: {
       name: 'Photocopieuse', short: 'Copies',
-      effect: 'Tout ce qui vient après rapporte moitié plus.',
+      effect: 'Ensuite, chaque usager paie 50 % de plus.',
       flavor: 'Trois exemplaires, dont un original. L’original doit être une copie conforme.',
     },
     identite: {
       name: 'Photos d’identité', short: 'Photos',
-      effect: 'Plus l’usager en a déjà fait, plus elles rapportent.',
+      effect: 'Paie 20 % de plus par service déjà traversé.',
       flavor: 'Expression neutre exigée. Après deux heures d’attente, elle vient toute seule.',
     },
     a38: {
       name: 'Formulaire A38', short: 'A38',
-      effect: 'Rapporte gros, mais seulement après 4 autres services.',
+      effect: 'Après 4 autres services, l’usager paie 40 % de plus.',
       flavor: 'Il se retire au guichet qui le demande, sur présentation du formulaire A38.',
     },
     plante: {
       name: 'Plante verte', short: 'Plante',
-      effect: 'Calme les usagers des services d’à côté.',
+      effect: 'À côté d’elle, on paie 15 % de plus et on s’agace moins.',
       flavor: 'Ficus du service, entré en 1987. Seul agent à n’avoir jamais demandé sa mutation.',
     },
     cafe: {
@@ -40,17 +40,17 @@ export const FR: ContentStrings = {
     },
     archives: {
       name: 'Archives', short: 'Archives',
-      effect: 'Rapporte plus pour chaque service différent visité avant.',
+      effect: 'Paie plus pour chaque service différent visité avant.',
       flavor: 'Classement par ordre d’arrivée, sauf pour les dossiers arrivés dans le désordre.',
     },
     reclamations: {
       name: 'Réclamations', short: 'Réclam.',
-      effect: 'Plus l’usager est à bout, plus il paie.',
+      effect: 'Plus l’usager est à bout, plus il paie, jusqu’à 6 fois.',
       flavor: 'Toute réclamation contre ce bureau est instruite par ce bureau, en toute indépendance.',
     },
     ferme: {
       name: 'Guichet fermé', short: 'Fermé',
-      effect: 'Ne rapporte rien, mais tout le reste rapporte plus.',
+      effect: 'Très agaçant, mais ensuite chaque usager paie 60 % de plus.',
       flavor: 'Fermeture exceptionnelle tous les jours. Pour les horaires, s’adresser au guichet.',
     },
     tube: {
@@ -60,12 +60,12 @@ export const FR: ContentStrings = {
     },
     commission: {
       name: 'Commission', short: 'Commiss.',
-      effect: 'Le service suivant rapporte le double.',
+      effect: 'Au service suivant, chaque usager paie le double.',
       flavor: 'Elle se réunit pour fixer la date de sa prochaine réunion. Le quorum n’est jamais atteint.',
     },
     derogation: {
       name: 'Dérogation', short: 'Dérog.',
-      effect: 'Repasser au même endroit rapporte comme la première fois.',
+      effect: 'Après elle, un service en double paie plein tarif.',
       flavor: 'Autorise, à titre exceptionnel, ce qui est exceptionnellement interdit à titre permanent.',
     },
     temps: {
@@ -75,48 +75,10 @@ export const FR: ContentStrings = {
     },
   },
 
-  upgrades: {
-    affluence: {
-      name: 'Panneaux fléchés',
-      effect: 'Plus d’usagers par seconde : +35 % de l’affluence de base par niveau.',
-      flavor: 'Toutes les flèches mènent ici. Aucune n’indique la sortie.',
-    },
-    cadence: {
-      name: 'Tampon encreur neuf',
-      effect: 'Services plus rapides : +35 % de la cadence de base par niveau.',
-      flavor: 'L’ancien date de 1962. On le garde : il n’a pas fini son encre.',
-    },
-    reglement: {
-      name: 'Règlement intérieur',
-      effect: 'Allonge le parcours d’une étape par niveau (5 au départ).',
-      flavor: 'Article 1 : le présent règlement compte un article de plus que nécessaire.',
-    },
-    patience: {
-      name: 'Magazines de 2009',
-      effect: '+2 de patience pour tous les usagers par niveau (30 au départ).',
-      flavor: 'Les mots croisés sont déjà remplis. Faux, mais remplis.',
-    },
-    bareme: {
-      name: 'Barème des droits',
-      effect: '+22 % sur tous les droits, cumulés à chaque niveau.',
-      flavor: 'Révisé chaque année à la hausse, par souci de simplification.',
-    },
-    couloir: {
-      name: 'Droit de couloir',
-      effect: 'Chaque case de couloir parcourue rapporte un droit, plus élevé à chaque niveau.',
-      flavor: 'Le couloir B est un service public comme un autre. Il mérite son timbre fiscal.',
-    },
-    caisse: {
-      name: 'Acompte à l’entrée',
-      effect: 'Un usager qui craque laisse quand même 4 % de son dû par niveau.',
-      flavor: 'Non remboursable. Le formulaire de remboursement est payant.',
-    },
-  },
-
   laws: {
     inertie: {
       name: 'Loi d’inertie',
-      effect: '+35 % sur tous les droits par niveau, cumulés. Survit aux réformes.',
+      effect: 'Chaque usager paie 35 % de plus par niveau. Survit aux réformes.',
       flavor: 'Tout dossier au repos tend à y rester. La loi se borne à le constater.',
     },
     mobilier: {
@@ -126,7 +88,7 @@ export const FR: ContentStrings = {
     },
     budget: {
       name: 'Report de crédits',
-      effect: 'Encaisse de départ ×10 par niveau, à compter du prochain départ.',
+      effect: 'Encaisse de départ : 100 €, ×10 par niveau. Versée aussi tout de suite.',
       flavor: 'Les crédits non consommés sont reportés. Ceux-ci étaient consommés ; on les reporte aussi.',
     },
     plan: {
@@ -136,7 +98,7 @@ export const FR: ContentStrings = {
     },
     fileunique: {
       name: 'File unique',
-      effect: '+25 % d’usagers par seconde par niveau. Survit aux réformes.',
+      effect: 'Les agents traitent 25 % d’usagers de plus par niveau.',
       flavor: 'Une seule file, pour plus de clarté. Elle fait le tour du bâtiment.',
     },
     heuressup: {
@@ -151,7 +113,7 @@ export const FR: ContentStrings = {
     },
     adjoint: {
       name: 'Adjoint administratif',
-      effect: 'Achète seul le niveau le moins cher, sous 10 % de l’encaisse.',
+      effect: 'Achète seul l’agent ou le niveau le moins cher, sous 10 % de l’encaisse.',
       flavor: 'Il signe à votre place. Vous signez qu’il en a le droit. Il signe que vous avez signé.',
     },
     botanique: {
@@ -166,12 +128,12 @@ export const FR: ContentStrings = {
     },
     cautionnement: {
       name: 'Cautionnement',
-      effect: 'Un usager qui craque laisse 6 % de son dû en plus par niveau (75 % au plus).',
+      effect: 'Qui abandonne laisse 6 % de plus par niveau (75 % au plus).',
       flavor: 'La caution est rendue à la sortie. D’où l’intérêt de bien choisir qui sort.',
     },
     dejavu: {
       name: 'Principe de redite',
-      effect: 'Un service déjà vu garde 8 points de plus de sa recette par niveau (50 % au départ).',
+      effect: 'Un service en double paie 8 points de plus par niveau (50 % au départ).',
       flavor: 'Nul n’est censé ignorer la loi. On la lui répète donc, presque au même tarif.',
     },
     quatrieme: {
@@ -181,7 +143,7 @@ export const FR: ContentStrings = {
     },
     jurisprudence: {
       name: 'Jurisprudence',
-      effect: '+10 % de droits par niveau et par échelon au-dessus de la mairie annexe.',
+      effect: 'Chaque usager paie 10 % de plus par niveau et par échelon gravi.',
       flavor: 'Ce qui a été fait une fois doit être refait, puisque cela a déjà été fait.',
     },
   },
@@ -189,12 +151,12 @@ export const FR: ContentStrings = {
   constants: {
     planck: {
       name: 'Constante de Planck',
-      effect: 'Droits ×2 par niveau, dans tous les univers.',
+      effect: 'Chaque usager paie le double par niveau, dans tous les univers.',
       flavor: 'Le plus petit montant facturable de l’univers. Il vient d’être relevé.',
     },
     lumiere: {
       name: 'Vitesse de la lumière',
-      effect: 'Affluence et cadence ×2 par niveau, dans tous les univers.',
+      effect: 'Agents deux fois plus rapides par niveau, dans tous les univers.',
       flavor: 'Limite relevée par arrêté. Le courrier interne n’est pas concerné.',
     },
     entropie: {
@@ -231,63 +193,63 @@ export const FR: ContentStrings = {
 
   foreignRules: {
     aucune: { name: 'Aucune', rule: 'Aucune loi étrangère ne s’applique dans cet univers.' },
-    piliers: { name: 'Piliers porteurs', rule: 'Des piliers encombrent le bâtiment, et le parcours les contourne.' },
+    piliers: { name: 'Piliers porteurs', rule: 'Des piliers prennent la place de pièces : le bâtiment s’étale et les usagers marchent plus.' },
     escaliers: {
       name: 'Pesanteur d’escalier',
-      rule: 'Changer de rangée fatigue deux fois plus, mais la suite paie davantage.',
+      rule: 'Changer de rangée fatigue deux fois plus, mais chaque usager paie ensuite un peu plus.',
     },
     norme: {
       name: 'Norme harmonisée',
-      rule: 'Deux services identiques de suite, le second ne rapporte rien ; chaque service nouveau ajoute 12 % à la suite.',
+      rule: 'Chaque service différent fait payer 12 % de plus ensuite, mais deux services pareils de suite ne paient qu’une fois.',
     },
     veto: {
       name: 'Droit de veto',
-      rule: 'Un service sur quatre est frappé de veto et ne rapporte rien, mais celui d’après rapporte le triple.',
+      rule: 'Un service sur quatre est frappé de veto et ne fait rien payer, mais le suivant fait payer le triple.',
     },
     vide: {
       name: 'Vide spatial',
-      rule: 'Le bâtiment n’a plus de bords : on marche moins, mais chaque service agace moitié plus.',
+      rule: 'Sans murs, on marche moins d’un bout à l’autre, mais chaque service agace 50 % de plus.',
     },
     boucle: {
       name: 'Éternel retour',
-      rule: 'Repasser par un service rapporte 25 % de plus à chaque fois, mais il repose moitié moins.',
+      rule: 'Chaque usager peut passer deux fois par service : la seconde fois, il paie 25 % de plus.',
     },
   },
 
   decrees: {
     rectoverso: {
       name: 'Recto verso obligatoire',
-      effect: 'Photocopieuse : dossier ×2 au lieu de ×1,5. Tous les services agacent 15 % de plus.',
+      effect: 'Photocopieuse : ×2 au lieu de ×1,5. Tous les services agacent 15 % de plus.',
       flavor: 'Par économie, on imprime des deux côtés. Le verso précise que le verso est vide.',
     },
     numerisation: {
       name: 'Numérisation',
-      effect: 'Droits ×3, mais deux fois moins d’usagers.',
+      effect: 'Chaque usager paie le triple, mais les agents en traitent moitié moins.',
       flavor: 'Tout se fait désormais en ligne. Le mot de passe arrive par courrier, sous trois semaines.',
     },
     zeropapier: {
       name: 'Objectif zéro papier',
-      effect: 'Droits ×1,5, temps perdu ×2, agacement +20 %.',
+      effect: 'Chaque usager paie 50 % de plus ; temps perdu ×2, agacement +20 %.',
       flavor: 'L’objectif est détaillé dans une circulaire de 212 pages, à imprimer pour signature.',
     },
     canicule: {
       name: 'Plan canicule',
-      effect: 'Droits ×2, agacement +35 %.',
+      effect: 'Chaque usager paie le double ; agacement +35 %.',
       flavor: 'Le ventilateur est commandé. En attendant, il est interdit d’ouvrir les fenêtres.',
     },
     greve: {
       name: 'Grève du zèle',
-      effect: '+20 de patience pour tous les usagers, mais services 40 % plus lents.',
+      effect: '+20 de patience pour tous les usagers, mais agents 40 % plus lents.',
       flavor: 'Les agents appliquent strictement le règlement. C’est le mouvement de grève.',
     },
     journeeportes: {
       name: 'Journée portes ouvertes',
-      effect: 'Usagers par seconde ×2,5.',
+      effect: 'Les agents traitent 2,5 fois plus d’usagers.',
       flavor: 'Les portes sont ouvertes. Les guichets, c’est une autre journée.',
     },
     moquette: {
       name: 'Moquette neuve',
-      effect: 'Marcher dans les couloirs use 60 % de patience en moins.',
+      effect: 'Marcher fatigue 60 % de moins.',
       flavor: 'Beige administratif, référence 14. On s’y enfonce avec reconnaissance.',
     },
     horaires: {
@@ -297,12 +259,12 @@ export const FR: ContentStrings = {
     },
     audit: {
       name: 'Audit interne',
-      effect: 'Un service déjà vu garde 25 points de plus de sa recette et de sa durée.',
+      effect: 'Un service en double paie 25 points de plus.',
       flavor: 'L’audit recommande de tout vérifier deux fois. Puis de vérifier l’audit.',
     },
     pontdemai: {
       name: 'Pont de mai',
-      effect: 'Temps perdu ×4, droits −30 %.',
+      effect: 'Temps perdu ×4, mais chaque usager paie 30 % de moins.',
       flavor: 'Le pont relie le 1er au 8, le 8 à l’Ascension, et l’Ascension au mois de juin.',
     },
     cafegratuit: {
@@ -334,18 +296,18 @@ export const FR: ContentStrings = {
       flavor: 'Les centimes compliquaient tout. Ils ont été simplifiés vers le haut.',
     },
     couloir: {
-      name: 'Droit de passage dans le couloir B',
-      effect: 'Chaque pas rapporte 10 €',
+      name: 'Couloir B payant',
+      effect: 'Chaque pas rapporte 10 € de base',
       flavor: 'Le couloir B rend service, puisqu’il mène quelque part. Il a désormais son tarif.',
     },
     caisse: {
       name: 'Paiement à l’entrée, d’avance',
-      effect: 'Qui abandonne laisse 20 %',
+      effect: 'Qui abandonne laisse quand même 20 %',
       flavor: 'Remboursable sur demande. La demande se dépose à la sortie, côté intérieur.',
     },
     carbone: {
       name: 'Papier carbone entre chaque feuille',
-      effect: 'Photocopieuse 20 % plus rentable',
+      effect: 'Photocopieuse : ×1,7 au lieu de ×1,5',
       flavor: 'Chaque copie produit sa propre copie. Les doigts bleus sont à la charge de l’usager.',
     },
     numeros: {
@@ -395,12 +357,12 @@ export const FR: ContentStrings = {
     },
     peage: {
       name: 'Péage à chaque palier',
-      effect: 'Chaque pas rapporte 200 €',
+      effect: '+200 € de base par pas',
       flavor: 'L’abonnement mensuel se retire au quatrième étage, après le péage.',
     },
     duplicata: {
       name: 'Duplicata exigé pour chaque duplicata',
-      effect: 'Photocopieuse 30 % plus rentable',
+      effect: 'Photocopieuse : ×2 au lieu de ×1,7',
       flavor: 'Le duplicata du duplicata vaut original, à condition d’en fournir une copie.',
     },
     acompte: {
@@ -508,62 +470,62 @@ export const FR: ContentStrings = {
   chapters: [
     {
       name: 'Mairie annexe', place: 'Saint-Ormeau-le-Vieux, bâtiment B',
-      rule: 'Aucune règle particulière : l’usager paie en sortant.',
+      rule: 'Rien de spécial ici : l’usager traverse les services et paie en sortant.',
       intro: 'Vous voici chef du Guichet 1, qui est aussi le seul. Monsieur le Maire vous a confié une mission : que personne ne ressorte trop vite. Le bâtiment est provisoire depuis 1974.',
       promoted: 'La mairie annexe constate qu’on n’y entre plus sans y laisser la journée. Le préfet a entendu parler de vous, avec trois semaines de retard. Vous êtes promu à la sous-préfecture.',
     },
     {
       name: 'Sous-préfecture', place: 'Vaubrecourt-en-Plaine, aile nord',
-      rule: 'Des piliers encombrent le bâtiment : le parcours les contourne tout seul.',
+      rule: 'Des piliers prennent la place de pièces : le bâtiment s’étale et les usagers marchent plus.',
       intro: 'La sous-préfecture compte un étage de plus et des piliers classés, qu’on ne déplace pas sans l’accord de l’architecte, décédé. Les réclamations y ont enfin leur bureau.',
       promoted: 'Votre parcours est cité en exemple dans une circulaire que personne n’a retrouvée. Le ministère vous réclame. Prenez l’escalier F : les autres mènent à l’escalier F.',
     },
     {
       name: 'Ministère', place: 'Hôtel de Montreval, escalier F',
-      rule: 'Monter ou descendre fatigue deux fois plus, mais fait payer davantage ensuite.',
+      rule: 'Changer d’étage fatigue deux fois plus, mais chaque usager paie ensuite un peu plus.',
       intro: 'Au ministère, chaque rangée est un étage, et l’ascenseur est en cours de réception depuis onze ans. Un guichet y est fermé à titre définitif ; il figure au parcours.',
       promoted: 'Le ministre vous félicite par une lettre type où votre nom est resté entre crochets. Vous êtes détaché auprès de l’Union européenne, en vingt-quatre exemplaires.',
     },
     {
       name: 'Union européenne', place: 'Bâtiment Halverstrom, niveau −2',
-      rule: 'Deux services identiques de suite : le second ne rapporte rien. Chaque service nouveau fait payer la suite 12 % de plus.',
+      rule: 'Chaque service différent fait payer 12 % de plus ensuite, mais deux services pareils de suite ne paient qu’une fois.',
       intro: 'Ici, tout est harmonisé : vingt-quatre langues et un seul formulaire, que personne ne lit dans la même. La norme interdit la redite et récompense la variété. Deux cases sont occupées par des cabines d’interprètes.',
       promoted: 'Votre méthode est désormais une norme : traduite, transposée, contestée. Les Nations unies vous invitent à l’étendre au reste du monde, sous réserve de veto.',
     },
     {
       name: 'Nations unies', place: 'Annexe du Lac-Miroir, salle des pas perdus',
-      rule: 'Un service sur quatre est frappé de veto et ne rapporte rien ; le suivant rapporte le triple.',
+      rule: 'Un service sur quatre est frappé de veto et ne fait rien payer, mais le suivant fait payer le triple.',
       intro: 'Cent quatre-vingt-treize délégations font la queue, chacune avec priorité. Toute décision peut être bloquée par un veto, puis saluée par une résolution. La dérogation fait son entrée.',
       promoted: 'La résolution qui vous nomme a été adoptée à l’unanimité, moins un veto, levé par erreur. La Terre ne suffit plus : l’Administration galactique a un poste vacant depuis toujours.',
     },
     {
       name: 'Administration galactique', place: 'Station Kepplin-4, quai des formalités',
-      rule: 'Le bâtiment n’a plus de bords, donc on marche moins, mais chaque service agace moitié plus.',
+      rule: 'Sans murs, on marche moins d’un bout à l’autre, mais chaque service agace 50 % de plus.',
       intro: 'Le guichet unique du bras spiral reçoit quatre cents milliards de systèmes, sur rendez-vous. Le bâtiment n’a plus de murs, les astéroïdes ne se déplacent pas, et le Bureau des délais traite les dossiers la veille.',
       promoted: 'Plus aucun dossier ne circule plus vite que la lumière, ni même que le courrier. Il ne reste qu’un échelon au-dessus, ou plutôt avant. Le Bureau de la Création vous attend.',
     },
     {
       name: 'Bureau de la Création', place: 'Avant tout, porte 1',
-      rule: 'Repasser par un service rapporte 25 % de plus à chaque passage.',
+      rule: 'Chaque usager peut passer deux fois par service : la seconde fois, il paie 25 % de plus.',
       intro: 'Il n’y a encore ni espace ni temps, mais il y a déjà un bureau. Un seul dossier est en instance : l’univers, auquel il manque un tampon. Ici, la redite n’est pas une faute : c’est la procédure.',
       promoted: 'Vous avez fait perdre à l’univers autant de temps qu’il en a. Le compte est bon : il ne manque que le tampon.',
     },
   ],
 
   achievements: {
-    premier: { name: 'Premier encaissement', how: 'Encaisser 10 € en tout.' },
-    route5: { name: 'Itinéraire conseillé', how: 'Tracer un parcours de 5 étapes.' },
-    route10: { name: 'Itinéraire bis', how: 'Tracer un parcours de 10 étapes.' },
-    route15: { name: 'Parcours du combattant', how: 'Tracer un parcours de 15 étapes.' },
-    route20: { name: 'Tour du propriétaire', how: 'Tracer un parcours de 20 étapes.' },
-    route30: { name: 'Aucun couloir épargné', how: 'Tracer un parcours de 30 étapes.' },
+    premier: { name: 'Première embauche', how: 'Embaucher un agent.' },
+    route5: { name: 'Itinéraire conseillé', how: 'Faire passer chaque usager par 5 services.' },
+    route10: { name: 'Itinéraire bis', how: 'Faire passer chaque usager par 10 services.' },
+    route15: { name: 'Parcours du combattant', how: 'Faire passer chaque usager par 15 services.' },
+    route20: { name: 'Tour du propriétaire', how: 'Faire passer chaque usager par 20 services.' },
+    route30: { name: 'Aucun couloir épargné', how: 'Faire passer chaque usager par 30 services, ce que seule la Boucle permet.' },
     taps100: { name: 'Poignet souple', how: 'Donner 100 coups de tampon.' },
     taps1000: { name: 'Tampon assermenté', how: 'Donner 1 000 coups de tampon.' },
     taps10000: { name: 'Maladie professionnelle', how: 'Donner 10 000 coups de tampon.' },
     crack1: { name: 'Incident de guichet', how: 'Faire craquer un usager.' },
     crack1000: { name: 'Cellule d’écoute', how: 'Faire craquer 1 000 usagers.' },
-    crackall: { name: 'Personne ne sort', how: 'Tracer un parcours où tous les usagers craquent.' },
-    zen: { name: 'Sérénité du service public', how: 'Tracer un parcours d’au moins 10 étapes où personne ne craque.' },
+    crackall: { name: 'Personne ne sort', how: 'Avoir un parcours où tous les usagers craquent.' },
+    zen: { name: 'Sérénité du service public', how: 'Avoir un parcours d’au moins 10 services où personne ne craque.' },
     rasoir: { name: 'Sur le fil', how: 'Mener l’usager ordinaire à la sortie avec moins de 1 point de patience.' },
     visiteurs1k: { name: 'Affluence', how: 'Recevoir 1 000 usagers.' },
     visiteurs1m: { name: 'Bassin de population', how: 'Recevoir 1 million d’usagers.' },
@@ -582,165 +544,16 @@ export const FR: ContentStrings = {
     chapitre6: { name: 'Mutation hors planète', how: 'Être promu à l’Administration galactique.' },
     chapitre7: { name: 'Avant le commencement', how: 'Être promu au Bureau de la Création.' },
     bigbang: { name: 'Bon pour création', how: 'Tamponner le formulaire du Big Bang, au bout du Bureau de la Création.' },
-    a38: { name: 'A38, en trois exemplaires', how: 'Faire payer le A38 trois fois dans un même parcours.' },
-    jungle: { name: 'Serre administrative', how: 'Avoir 4 plantes vertes sur le plan.' },
-    ferme3: { name: 'Fermé, fermé, fermé', how: 'Passer trois fois par un guichet fermé dans un même parcours.' },
-    dejavu: { name: 'Déjà vu, déjà vu', how: 'Passer une cinquième fois par le même service dans un parcours.' },
+    a38: { name: 'A38, en trois exemplaires', how: 'Faire payer le A38 trois fois au même usager, dans la Boucle.' },
+    jungle: { name: 'Serre administrative', how: 'Avoir 4 plantes vertes : Plante verte au niveau 50.' },
+    ferme3: { name: 'Fermé, fermé, fermé', how: 'Faire passer un usager trois fois par un guichet fermé, dans la Boucle.' },
+    dejavu: { name: 'Déjà vu, déjà vu', how: 'Faire repasser un usager par le même service, dans la Boucle.' },
     quotidien1: { name: 'Note bien reçue', how: 'Rendre une note de service du jour.' },
     quotidien7: { name: 'Assiduité', how: 'Rendre 7 notes de service du jour.' },
     ministre: { name: 'Mieux que le Ministre', how: 'Égaler ou battre le Ministre sur une note de service du jour.' },
-    complet: { name: 'Complet', how: 'Occuper 28 cases du plan.' },
+    complet: { name: 'Complet', how: 'Avoir 28 pièces dans le bâtiment.' },
     milliard: { name: 'Premier milliard', how: 'Encaisser 1 milliard d’euros en tout.' },
   },
-
-  ticker: [
-    // 0 : tous les échelons, du banal au cosmique
-    [
-      'Le guichet 2 est fermé. Merci de vous adresser au guichet 2.',
-      'La photocopieuse du rez-de-chaussée ne fait plus que des originaux.',
-      'Rappel : tout formulaire rempli au crayon doit être effacé avant dépôt.',
-      'Le stylo du guichet est attaché. La chaîne mesure 11 cm. Le formulaire, 30.',
-      'La salle d’attente affiche complet. Une file est ouverte pour y accéder.',
-      'Pièce manquante : un justificatif de domicile de moins de trois mois, daté de l’an prochain.',
-      'Le ticket numéro 0 a été appelé. Son titulaire est prié de se faire connaître depuis 1998.',
-      'Objet trouvé : un dossier complet. Il sera détruit par précaution.',
-      'La case « Ne rien inscrire dans cette case » doit être dûment remplie.',
-      'L’accusé de réception de votre accusé de réception vous parviendra par retour du courrier.',
-      'Le service des horaires est ouvert. Ses horaires sont affichés à l’intérieur.',
-      'Une minute de silence sera observée au guichet 4. Elle dure depuis mardi.',
-      'L’accueil vous souhaite la bienvenue, sous réserve des pièces justificatives.',
-      'Toute signature doit tenir dans le cadre. Le cadre mesure 2 mm et se trouve au verso.',
-      'Le formulaire de demande de formulaire est disponible sur demande, par formulaire.',
-      'Erratum : dans la note précédente, lire « erratum » au lieu de « erratum ».',
-      'La plante verte du couloir B a obtenu sa titularisation.',
-      'Le délai de traitement est de deux mois, renouvelable par silence réciproque.',
-      'La machine à tickets délivre désormais des tickets pour la machine à tickets.',
-      'Votre dossier suit son cours. Nul ne sait dans quel sens.',
-      'Statistique du jour : 100 % des usagers sortis étaient entrés.',
-      'Le service des objets perdus cherche ses locaux.',
-      'Le calendrier du service s’arrête au 31. Le mois, lui, continue. Une note est à l’étude.',
-      'Temps d’attente estimé : stable. Unité de mesure : à préciser.',
-      'Le plus vieux dossier du bâtiment a cent ans. Il lui manque toujours une photo.',
-      'Les archives signalent un dossier antérieur à l’écriture. Il est classé à « divers ».',
-      'Un usager affirme avoir vu la sortie. Une commission examine son témoignage.',
-      'Le temps perdu ici ne se perd pas : il est consigné, tamponné et versé aux archives.',
-      'La lumière du Soleil met huit minutes à atteindre le guichet. Elle n’a pas pris de ticket.',
-      'À l’échelle de l’univers, votre attente est négligeable. À l’échelle du guichet, c’est l’inverse.',
-    ],
-    // 1 : mairie annexe
-    [
-      'Monsieur le Maire reçoit sans rendez-vous, sur rendez-vous uniquement.',
-      'La fête communale est reportée à une date antérieure.',
-      'Le bâtiment B est provisoire depuis 1974. Le bâtiment A n’a jamais été retrouvé.',
-      'Le tampon de la mairie est en révision. En attendant, merci de souffler sur l’encre.',
-      'Conseil municipal : l’ordre du jour sera voté à la prochaine séance.',
-      'La clé des toilettes se retire au guichet, contre une pièce d’identité et une caution.',
-      'Recensement : la commune compte 412 habitants et 9 000 dossiers en instance.',
-      'Le panneau d’affichage affiche qu’il est interdit d’afficher.',
-      'Le garde champêtre signale un usager égaré près de la photocopieuse depuis la Toussaint.',
-      'Le secrétariat ferme à midi. Il rouvre à midi, le lendemain.',
-      'L’horloge de la mairie retarde de vingt minutes. Par cohérence, les agents aussi.',
-    ],
-    // 2 : sous-préfecture
-    [
-      'Le sous-préfet est en déplacement dans son bureau.',
-      'Les piliers sont classés. Le dossier de classement est coincé derrière le pilier.',
-      'Titres, permis, cartes grises : même guichet, files distinctes, numéros communs.',
-      'L’arrêté fixant la date de l’arrêté est paru.',
-      'La machine à café accepte les pièces de 1 franc, par dérogation.',
-      'Archives : les dossiers de A à K sont en L. Les dossiers en L sont en déplacement.',
-      'Le ficus de l’aile nord demande son rattachement à l’aile sud, mieux exposée.',
-      'Le parking des visiteurs est réservé au personnel. Celui du personnel est en travaux.',
-      'Permanence téléphonique de 10 h à 10 h 15. La ligne est occupée : elle écoute l’horloge parlante.',
-      'La préfecture a transmis. La sous-préfecture a transmis. Quelqu’un doit bien l’avoir.',
-      'Votre récépissé provisoire est prorogé définitivement, à titre temporaire.',
-    ],
-    // 3 : ministère
-    [
-      'L’ascenseur est réservé aux dossiers. Les usagers sont priés de prendre l’escalier F.',
-      'Le ministre a tranché : la question sera posée.',
-      'Réunion interservices au 4e étage. Ordre du jour : pourquoi le 4e étage.',
-      'Le cabinet rappelle que le cabinet ne répond pas aux rappels.',
-      'Une circulaire abroge la circulaire qui l’annonçait.',
-      'Le guichet fermé rouvrira dès qu’il aura été inauguré.',
-      'Le bureau des réclamations a reçu une lettre de remerciements. Elle est à l’instruction.',
-      'Remaniement : les étages changent de numéro. Les escaliers restent en place, par prudence.',
-      'Le rapport sur les délais sera remis en retard, par souci d’exactitude.',
-      'L’organigramme tient désormais sur une seule page. Elle mesure quatre mètres.',
-      'Un sigle a perdu sa signification. Le service concerné poursuit son activité.',
-    ],
-    // 4 : Union européenne
-    [
-      'La courbure réglementaire du trombone est fixée. Les trombones droits restent tolérés jusqu’en 2031.',
-      'Le document est disponible en vingt-quatre langues. La vingt-cinquième est la bonne.',
-      'Transposition en cours : la directive sur les délais est en retard.',
-      'Les interprètes signalent que le silence de l’administration se traduit mal.',
-      'Le tube pneumatique relie deux bâtiments. Ils ne sont pas dans le même fuseau horaire.',
-      'La commission a rendu un avis favorable sur l’opportunité de rendre un avis.',
-      'Harmonisation : tous les guichets ferment désormais ensemble, mais pas à la même heure.',
-      'Le formulaire unique existe en vingt-sept versions nationales, toutes uniques.',
-      'La session plénière change de ville. Les cartons suivront, puis reviendront.',
-      'Norme adoptée : la file d’attente type mesure 14 mètres, usagers non compris.',
-      'Un compromis a été trouvé. Personne ne se rappelle entre quoi et quoi.',
-    ],
-    // 5 : Nations unies
-    [
-      'La résolution est adoptée. Sa mise en œuvre fera l’objet d’une résolution.',
-      'Veto sur l’ordre du jour. La séance portera donc sur le veto.',
-      'Les délégations sont priées de parler une à la fois, par ordre alphabétique, dans six alphabets.',
-      'La salle des pas perdus signale un excédent de pas.',
-      'Dérogation accordée à tous les États, ce qui en fait la règle. Une dérogation est à l’étude.',
-      'Le rapport annuel paraît cette année pour les années 1987 à 1992.',
-      'L’oreillette du délégué lui traduit ce qu’il vient de dire. Il approuve.',
-      'Un point d’ordre est soulevé sur la manière de soulever les points d’ordre.',
-      'Cessez-le-feu conclu au guichet 3 entre deux files d’attente.',
-      'Le fantôme du couloir demande le statut d’observateur.',
-      'La planète est priée de fournir un justificatif de domicile.',
-    ],
-    // 6 : Administration galactique
-    [
-      'Rappel : une demande envoyée à la vitesse de la lumière arrive quand même après la fermeture.',
-      'Le guichet d’Andromède est joignable. Compter 2,5 millions d’années pour la réponse, accusé de réception en sus.',
-      'Les usagers à symétrie radiale sont priés de former une file, et non un cercle.',
-      'Photo d’identité : merci de ne présenter qu’un visage à la fois.',
-      'Le Bureau des délais a traité votre demande hier. Vous en serez informé avant-hier.',
-      'Un trou noir s’est ouvert aux archives. Les dossiers y entrent. C’est conforme.',
-      'Formulaire 38-Gamma : cocher « à base de carbone », « autre » ou « ne sait pas ».',
-      'La comète de service relèvera le courrier dans soixante-seize ans.',
-      'Les astéroïdes du hall sont classés. Merci de les contourner avec égards.',
-      'Fuseau horaire de la station : tous. Merci d’être ponctuel.',
-      'L’expansion de l’univers allonge la file d’un mètre par seconde. Ce n’est la faute de personne.',
-    ],
-    // 7 : Bureau de la Création
-    [
-      'Ordre du jour : que la lumière soit. Point reporté, faute de quorum.',
-      'Le temps n’existe pas encore. Les délais de traitement sont donc tenus.',
-      'Le néant a déposé un recours. Le dossier ne contient rien, ce qui est recevable.',
-      'Premier jour : création du formulaire. Deuxième jour : création de la case manquante.',
-      'Les constantes fondamentales sont fixées, sous réserve du visa de la comptabilité.',
-      'La gravité est à la signature. En attendant, merci de tenir vos dossiers.',
-      'Une divinité s’impatiente au guichet 1. Elle a pourtant l’éternité devant elle, et derrière.',
-      'Le hasard demande à être reçu. Sans rendez-vous, naturellement.',
-      'Projet d’univers : avis favorable, à condition qu’il comporte un guichet.',
-      'L’espace sera livré plié. Ne pas ouvrir avant le tampon.',
-      'Qui a tamponné le premier tampon ? Le dossier est aux archives, qui n’existent pas encore.',
-    ],
-    // 8 : univers n° 2 et suivants
-    [
-      'Nouvel univers : merci de reprendre un ticket. Les numéros de l’univers précédent ne sont plus valables.',
-      'Les lois ont été abrogées par le Big Bang. Les formulaires en sont sortis intacts.',
-      'Les archives signalent un dossier plus ancien que l’univers. Il est retourné à l’expéditeur.',
-      'La constante de Planck a été révisée. L’ancien barème reste affiché, pour mémoire.',
-      'Une loi physique étrangère s’applique dans ce bâtiment. Sa traduction est en cours.',
-      'Vous éprouvez une impression de déjà-vu. C’est normal : elle est prévue au dossier.',
-      'L’usager du guichet 1 dit être déjà venu, il y a 13,8 milliards d’années. Il n’a pas gardé le récépissé.',
-      'Rappel : l’expérience acquise dans un univers antérieur n’ouvre aucun droit à l’ancienneté.',
-      'Le ficus est le même. Personne ne sait comment.',
-      'Cet univers est conforme au précédent, à quelques constantes près. Réclamations : s’adresser au suivant.',
-      'Le Big Bang précédent est classé sans suite. Le prochain figure déjà à l’ordre du jour.',
-      'Fin de l’univers : date inchangée. Se munir du présent avis.',
-    ],
-  ],
 
   cracks: [
     'Je veux voir un responsable !',

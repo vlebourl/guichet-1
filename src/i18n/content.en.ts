@@ -5,32 +5,32 @@ export const EN: ContentStrings = {
   rooms: {
     guichet: {
       name: 'Counter', short: 'Counter',
-      effect: 'Every visitor pays a fee.',
+      effect: 'Every visitor pays on the way through.',
       flavor: 'Open 9:00 to 11:45, except during opening hours.',
     },
     attente: {
       name: 'Waiting room', short: 'Waiting',
-      effect: 'Gives visitors some patience back.',
+      effect: 'Gives every visitor 5 patience back.',
       flavor: 'Now serving number 847. You hold number 12. The display only counts up.',
     },
     photocopieuse: {
       name: 'Photocopier', short: 'Copier',
-      effect: 'Everything after it earns half as much again.',
+      effect: 'After it, every visitor pays 50% more.',
       flavor: 'Three copies, one of them the original. The original must be a certified copy.',
     },
     identite: {
       name: 'Photo booth', short: 'Photos',
-      effect: 'The more a visitor has already done, the more it earns.',
+      effect: 'Pays 20% more per office already visited.',
       flavor: 'Neutral expression required. After two hours of queueing, it comes naturally.',
     },
     a38: {
       name: 'Form A38', short: 'A38',
-      effect: 'Earns a lot, but only after 4 other offices.',
+      effect: 'After 4 other offices, the visitor pays 40% more.',
       flavor: 'Available from the counter that requires it, on presentation of Form A38.',
     },
     plante: {
       name: 'Pot plant', short: 'Plant',
-      effect: 'Calms visitors in the offices next to it.',
+      effect: 'Next to it, visitors pay 15% more and fret less.',
       flavor: 'The office ficus, in post since 1987. The only member of staff never to request a transfer.',
     },
     cafe: {
@@ -40,17 +40,17 @@ export const EN: ContentStrings = {
     },
     archives: {
       name: 'Archives', short: 'Archives',
-      effect: 'Earns more for each different office already seen.',
+      effect: 'Pays more for each different office visited before.',
       flavor: 'Filed in order of arrival, except for the files that arrived out of order.',
     },
     reclamations: {
       name: 'Complaints', short: 'Complaints',
-      effect: 'The nearer a visitor is to cracking, the more they pay.',
+      effect: 'The nearer to cracking, the more they pay, up to 6 times.',
       flavor: 'Complaints about this office are examined by this office, in complete independence.',
     },
     ferme: {
       name: 'Closed counter', short: 'Closed',
-      effect: 'Earns nothing, but everything else earns more.',
+      effect: 'Very annoying, but after it every visitor pays 60% more.',
       flavor: 'Exceptionally closed, every day. For opening hours, please ask at the counter.',
     },
     tube: {
@@ -60,12 +60,12 @@ export const EN: ContentStrings = {
     },
     commission: {
       name: 'Committee', short: 'Committee',
-      effect: 'The next office earns double.',
+      effect: 'At the next office, every visitor pays double.',
       flavor: 'It meets to set the date of its next meeting. It has never had a quorum.',
     },
     derogation: {
       name: 'Dérogation', short: 'Waiver',
-      effect: 'Going back to the same place earns like the first time.',
+      effect: 'After it, a duplicate office pays full price.',
       flavor: 'An exemption. Permits, exceptionally, what is exceptionally forbidden on a permanent basis.',
     },
     temps: {
@@ -75,48 +75,10 @@ export const EN: ContentStrings = {
     },
   },
 
-  upgrades: {
-    affluence: {
-      name: 'Arrow signs',
-      effect: 'More visitors per second: +35% of the base rate per level.',
-      flavor: 'Every arrow points here. None of them mentions the exit.',
-    },
-    cadence: {
-      name: 'Fresh ink pad',
-      effect: 'Faster offices: +35% of the base rate per level.',
-      flavor: 'The old one dates from 1962. We are keeping it: there is still ink in it.',
-    },
-    reglement: {
-      name: 'House rules',
-      effect: 'Makes the route one step longer per level (5 to start with).',
-      flavor: 'Article 1: these rules contain one article more than necessary.',
-    },
-    patience: {
-      name: 'Magazines from 2009',
-      effect: '+2 patience for every visitor per level (30 to start with).',
-      flavor: 'The crossword has already been filled in. Wrongly, but filled in.',
-    },
-    bareme: {
-      name: 'Scale of fees',
-      effect: '+22% on every fee, compounding with each level.',
-      flavor: 'Revised upwards every year, in the interests of simplification.',
-    },
-    couloir: {
-      name: 'Corridor toll',
-      effect: 'Every square of corridor walked earns a toll, higher with each level.',
-      flavor: 'Corridor B is a public service like any other. It deserves its own revenue stamp.',
-    },
-    caisse: {
-      name: 'Deposit on entry',
-      effect: 'A visitor who cracks still leaves 4% of what they owed, per level.',
-      flavor: 'Non-refundable. The refund form is available for a fee.',
-    },
-  },
-
   laws: {
     inertie: {
       name: 'Law of Inertia',
-      effect: '+35% on every fee per level, compounding. Survives reforms.',
+      effect: 'Every visitor pays 35% more per level. Survives reforms.',
       flavor: 'A file at rest tends to stay at rest. The law merely takes note.',
     },
     mobilier: {
@@ -126,7 +88,7 @@ export const EN: ContentStrings = {
     },
     budget: {
       name: 'Carried-over credits',
-      effect: 'Opening cash box ×10 per level, from the next start onwards.',
+      effect: 'Opening cash box: €100, ×10 per level. Also paid out at once.',
       flavor: 'Unspent credits are carried over. These had been spent; we carried them over as well.',
     },
     plan: {
@@ -136,7 +98,7 @@ export const EN: ContentStrings = {
     },
     fileunique: {
       name: 'Single queue',
-      effect: '+25% visitors per second per level. Survives reforms.',
+      effect: 'Clerks serve 25% more visitors per level.',
       flavor: 'One queue, for clarity. It goes all the way round the building.',
     },
     heuressup: {
@@ -151,7 +113,7 @@ export const EN: ContentStrings = {
     },
     adjoint: {
       name: 'Administrative deputy',
-      effect: 'Buys the cheapest level unprompted, if under 10% of the cash box.',
+      effect: 'Buys the cheapest clerk or level unprompted, if under 10% of the cash box.',
       flavor: 'The deputy signs for you. You sign that the deputy may. The deputy signs that you signed.',
     },
     botanique: {
@@ -166,12 +128,12 @@ export const EN: ContentStrings = {
     },
     cautionnement: {
       name: 'Security bond',
-      effect: 'A visitor who cracks leaves 6% more of what they owed per level (75% at most).',
+      effect: 'Quitters leave 6% more per level (75% at most).',
       flavor: 'The bond is returned at the exit. Hence the importance of choosing who reaches it.',
     },
     dejavu: {
       name: 'Principle of Repetition',
-      effect: 'A revisited office keeps 8 points more of its fee per level (50% to start with).',
+      effect: 'A duplicate office pays 8 points more per level (50% to start with).',
       flavor: 'Ignorance of the law is no excuse. We therefore repeat it, at very nearly full price.',
     },
     quatrieme: {
@@ -181,7 +143,7 @@ export const EN: ContentStrings = {
     },
     jurisprudence: {
       name: 'Precedent',
-      effect: '+10% fees per level for each rank above the town hall annexe.',
+      effect: 'Every visitor pays 10% more per level and per rank climbed.',
       flavor: 'What has been done once must be done again, on the grounds that it has been done.',
     },
   },
@@ -189,12 +151,12 @@ export const EN: ContentStrings = {
   constants: {
     planck: {
       name: 'Planck’s constant',
-      effect: 'Fees ×2 per level, in every universe.',
+      effect: 'Every visitor pays double per level, in every universe.',
       flavor: 'The smallest amount the universe can invoice. It has just gone up.',
     },
     lumiere: {
       name: 'Speed of light',
-      effect: 'Visitors and office speed ×2 per level, in every universe.',
+      effect: 'Clerks twice as fast per level, in every universe.',
       flavor: 'Limit raised by order. Internal mail is not affected.',
     },
     entropie: {
@@ -231,63 +193,63 @@ export const EN: ContentStrings = {
 
   foreignRules: {
     aucune: { name: 'None', rule: 'No foreign law applies in this universe.' },
-    piliers: { name: 'Load-bearing pillars', rule: 'Pillars clutter the building, and the route goes round them.' },
+    piliers: { name: 'Load-bearing pillars', rule: 'Pillars take up the room of offices: the building sprawls and visitors walk further.' },
     escaliers: {
       name: 'Staircase gravity',
-      rule: 'Changing rows tires twice as much, but what follows pays more.',
+      rule: 'Changing rows tires twice as much, but every visitor then pays a little more.',
     },
     norme: {
       name: 'Harmonised standard',
-      rule: 'Two identical offices in a row, the second earns nothing; each new kind adds 12% to the rest.',
+      rule: 'Each different office makes visitors pay 12% more afterwards, but two alike in a row only pay once.',
     },
     veto: {
       name: 'Right of veto',
-      rule: 'One office in four is vetoed and earns nothing, but the one after it earns triple.',
+      rule: 'One office in four is vetoed and makes nobody pay, but the next one makes them pay triple.',
     },
     vide: {
       name: 'Hard vacuum',
-      rule: 'The building has no edges: less walking, but every office annoys half as much again.',
+      rule: 'With no walls, the walk from end to end is shorter, but every office annoys 50% more.',
     },
     boucle: {
       name: 'Eternal return',
-      rule: 'Going back to an office earns 25% more each time, but it rests half as much.',
+      rule: 'Every visitor may go through an office twice: the second time, they pay 25% more.',
     },
   },
 
   decrees: {
     rectoverso: {
       name: 'Double-sided, mandatory',
-      effect: 'Photocopier: dossier ×2 instead of ×1.5. Every office annoys 15% more.',
+      effect: 'Photocopier: ×2 instead of ×1.5. Every office annoys 15% more.',
       flavor: 'To save paper, we print on both sides. The back states that the back is blank.',
     },
     numerisation: {
       name: 'Going digital',
-      effect: 'Fees ×3, but half as many visitors.',
+      effect: 'Every visitor pays triple, but clerks serve half as many.',
       flavor: 'Everything is online now. Your password will arrive by post within three weeks.',
     },
     zeropapier: {
       name: 'Paperless target',
-      effect: 'Fees ×1.5, time wasted ×2, annoyance +20%.',
+      effect: 'Every visitor pays 50% more; time wasted ×2, annoyance +20%.',
       flavor: 'The target is set out in a 212-page circular, to be printed for signature.',
     },
     canicule: {
       name: 'Heatwave plan',
-      effect: 'Fees ×2, annoyance +35%.',
+      effect: 'Every visitor pays double; annoyance +35%.',
       flavor: 'The fan is on order. In the meantime, opening the windows is forbidden.',
     },
     greve: {
       name: 'Work-to-rule',
-      effect: '+20 patience for every visitor, but offices 40% slower.',
+      effect: '+20 patience for every visitor, but clerks 40% slower.',
       flavor: 'Staff are applying the rules to the letter. That is the industrial action.',
     },
     journeeportes: {
       name: 'Open day',
-      effect: 'Visitors per second ×2.5.',
+      effect: 'Clerks serve 2.5 times as many visitors.',
       flavor: 'The doors are open. The counters are a different day.',
     },
     moquette: {
       name: 'New carpet',
-      effect: 'Walking the corridors wears 60% less patience.',
+      effect: 'Walking tires 60% less.',
       flavor: 'Administrative beige, reference 14. One sinks into it with gratitude.',
     },
     horaires: {
@@ -297,12 +259,12 @@ export const EN: ContentStrings = {
     },
     audit: {
       name: 'Internal audit',
-      effect: 'A revisited office keeps 25 points more of its fee and its duration.',
+      effect: 'A duplicate office pays 25 points more.',
       flavor: 'The audit recommends checking everything twice. Then checking the audit.',
     },
     pontdemai: {
       name: 'The bridges of May',
-      effect: 'Time wasted ×4, fees −30%.',
+      effect: 'Time wasted ×4, but every visitor pays 30% less.',
       flavor: 'One day off bridges the 1st to the 8th, the 8th to Ascension, and Ascension to June.',
     },
     cafegratuit: {
@@ -334,8 +296,8 @@ export const EN: ContentStrings = {
       flavor: 'Cents made everything complicated. They have been simplified upwards.',
     },
     couloir: {
-      name: 'Right of way in Corridor B',
-      effect: 'Every footstep earns €10',
+      name: 'Corridor B, now charged for',
+      effect: 'Every footstep earns a basic €10',
       flavor: 'Corridor B provides a service, since it leads somewhere. It now has a tariff.',
     },
     caisse: {
@@ -345,7 +307,7 @@ export const EN: ContentStrings = {
     },
     carbone: {
       name: 'Carbon paper between every sheet',
-      effect: 'Photocopier earns 20% more',
+      effect: 'Photocopier: ×1.7 instead of ×1.5',
       flavor: 'Every copy now makes its own copy. Blue fingers are the visitor’s responsibility.',
     },
     numeros: {
@@ -395,12 +357,12 @@ export const EN: ContentStrings = {
     },
     peage: {
       name: 'A toll on every landing',
-      effect: 'Every footstep earns €200',
+      effect: '+€200 basic per footstep',
       flavor: 'Monthly passes may be collected on the fourth floor, after the toll.',
     },
     duplicata: {
       name: 'A duplicate of every duplicate',
-      effect: 'Photocopier earns 30% more',
+      effect: 'Photocopier: ×2 instead of ×1.7',
       flavor: 'The duplicate of the duplicate counts as an original, provided a copy is supplied.',
     },
     acompte: {
@@ -429,9 +391,9 @@ export const EN: ContentStrings = {
       flavor: 'One waits there to be admitted to wait. The delegations appreciate the protocol.',
     },
     recours: {
-      name: 'Paid appeals against the fee',
+      name: 'Paid appeals against the rate',
       effect: 'Every visitor pays double',
-      flavor: 'Contesting the fee is a right. The right has a fee, which may itself be contested.',
+      flavor: 'Contesting the rate is a right. The right has a rate, which may itself be contested.',
     },
     minuit: {
       name: 'Adjourned at midnight until midnight',
@@ -454,7 +416,7 @@ export const EN: ContentStrings = {
       flavor: 'It now arrives when it can, like everybody else.',
     },
     infini: {
-      name: 'Infinite fee, payable in instalments',
+      name: 'Infinite rate, payable in instalments',
       effect: 'Every visitor pays triple',
       flavor: 'The number of instalments is infinite too, which keeps each of them reasonable.',
     },
@@ -508,62 +470,62 @@ export const EN: ContentStrings = {
   chapters: [
     {
       name: 'Town hall annexe', place: 'Saint-Ormeau-le-Vieux, Building B',
-      rule: 'No special rule: visitors pay on the way out.',
+      rule: 'Nothing special here: the visitor goes through the offices and pays on the way out.',
       intro: 'You are now head of Guichet 1, which is also the only one. Monsieur le Maire has given you a single mission: nobody leaves too quickly. The building has been temporary since 1974.',
       promoted: 'The annexe notes that nobody now comes in without losing the day. The préfet has heard of you, three weeks late. You are promoted to the sub-prefecture.',
     },
     {
       name: 'Sub-prefecture', place: 'Vaubrecourt-en-Plaine, north wing',
-      rule: 'Pillars clutter the building: the route goes round them by itself.',
+      rule: 'Pillars take up the room of offices: the building sprawls and visitors walk further.',
       intro: 'The sub-prefecture has one more floor and listed pillars, which may not be moved without the consent of the architect, who is dead. Complaints finally has an office of its own.',
       promoted: 'Your route is held up as a model in a circular nobody has been able to find. The Ministry is asking for you. Take Staircase F: the others lead to Staircase F.',
     },
     {
       name: 'Ministry', place: 'Hôtel de Montreval, Staircase F',
-      rule: 'Going up or down tires twice as much, but makes what follows pay more.',
+      rule: 'Changing floors tires twice as much, but every visitor then pays a little more.',
       intro: 'At the Ministry every row is a floor, and the lift has been awaiting final inspection for eleven years. One counter is closed for good; it is on the route.',
       promoted: 'The Minister congratulates you in a standard letter with your name still in square brackets. You are seconded to the European Union, in twenty-four copies.',
     },
     {
       name: 'European Union', place: 'Halverstrom Building, level −2',
-      rule: 'Two identical offices in a row: the second earns nothing. Each new kind of office makes the rest pay 12% more.',
+      rule: 'Each different office makes visitors pay 12% more afterwards, but two alike in a row only pay once.',
       intro: 'Here everything is harmonised: twenty-four languages and one single form, which no two people read in the same one. The standard forbids repetition and rewards variety. Two squares are taken up by interpreters’ booths.',
       promoted: 'Your method is now a standard: translated, transposed, contested. The United Nations invites you to extend it to the rest of the world, veto permitting.',
     },
     {
       name: 'United Nations', place: 'Lac-Miroir Annexe, Hall of Lost Footsteps',
-      rule: 'One office in four is vetoed and earns nothing; the next one earns triple.',
+      rule: 'One office in four is vetoed and makes nobody pay, but the next one makes them pay triple.',
       intro: 'One hundred and ninety-three delegations are queueing, each of them with priority. Any decision may be blocked by a veto, then welcomed by a resolution. The dérogation makes its entrance.',
       promoted: 'The resolution appointing you passed unanimously, less one veto, lifted in error. Earth is no longer enough: the Galactic Administration has a post that has been vacant forever.',
     },
     {
       name: 'Galactic Administration', place: 'Kepplin-4 Station, Formalities Dock',
-      rule: 'The building has no edges, so there is less walking, but every office annoys half as much again.',
+      rule: 'With no walls, the walk from end to end is shorter, but every office annoys 50% more.',
       intro: 'The one-stop counter of the spiral arm serves four hundred billion star systems, by appointment. The building has no walls left, the asteroids do not move, and the Office of Deadlines processes files the day before.',
       promoted: 'No file now travels faster than light, or even than the post. Only one rank remains above this one, or rather before it. The Office of Creation is expecting you.',
     },
     {
       name: 'Office of Creation', place: 'Before everything, Door 1',
-      rule: 'Going back to an office earns 25% more on every visit.',
+      rule: 'Every visitor may go through an office twice: the second time, they pay 25% more.',
       intro: 'There is no space yet, and no time, but there is already an office. One file is pending: the universe, which lacks a stamp. Here repetition is not a fault: it is the procedure.',
       promoted: 'You have cost the universe exactly as much time as it has. The account balances: only the stamp is missing.',
     },
   ],
 
   achievements: {
-    premier: { name: 'First takings', how: 'Collect €10 in total.' },
-    route5: { name: 'Recommended route', how: 'Draw a route of 5 steps.' },
-    route10: { name: 'Scenic route', how: 'Draw a route of 10 steps.' },
-    route15: { name: 'Assault course', how: 'Draw a route of 15 steps.' },
-    route20: { name: 'The grand tour', how: 'Draw a route of 20 steps.' },
-    route30: { name: 'No corridor spared', how: 'Draw a route of 30 steps.' },
+    premier: { name: 'First hire', how: 'Hire a clerk.' },
+    route5: { name: 'Recommended route', how: 'Send every visitor through 5 offices.' },
+    route10: { name: 'Scenic route', how: 'Send every visitor through 10 offices.' },
+    route15: { name: 'Assault course', how: 'Send every visitor through 15 offices.' },
+    route20: { name: 'The grand tour', how: 'Send every visitor through 20 offices.' },
+    route30: { name: 'No corridor spared', how: 'Send every visitor through 30 offices, which only the Loop allows.' },
     taps100: { name: 'Supple wrist', how: 'Slam the stamp 100 times.' },
     taps1000: { name: 'Sworn stamper', how: 'Slam the stamp 1,000 times.' },
     taps10000: { name: 'Occupational injury', how: 'Slam the stamp 10,000 times.' },
     crack1: { name: 'Incident at the counter', how: 'Make a visitor crack.' },
     crack1000: { name: 'Support group', how: 'Make 1,000 visitors crack.' },
-    crackall: { name: 'Nobody gets out', how: 'Draw a route on which every visitor cracks.' },
-    zen: { name: 'Serenity of the public service', how: 'Draw a route of at least 10 steps on which nobody cracks.' },
+    crackall: { name: 'Nobody gets out', how: 'Have a route on which every visitor cracks.' },
+    zen: { name: 'Serenity of the public service', how: 'Have a route of at least 10 offices on which nobody cracks.' },
     rasoir: { name: 'By a thread', how: 'Get the ordinary visitor to the exit with less than 1 point of patience left.' },
     visiteurs1k: { name: 'Footfall', how: 'Receive 1,000 visitors.' },
     visiteurs1m: { name: 'Catchment area', how: 'Receive 1 million visitors.' },
@@ -582,165 +544,16 @@ export const EN: ContentStrings = {
     chapitre6: { name: 'Off-world posting', how: 'Be promoted to the Galactic Administration.' },
     chapitre7: { name: 'Before the beginning', how: 'Be promoted to the Office of Creation.' },
     bigbang: { name: 'Approved for creation', how: 'Stamp the Big Bang’s form, at the far end of the Office of Creation.' },
-    a38: { name: 'A38, in triplicate', how: 'Get Form A38 to pay three times in one route.' },
-    jungle: { name: 'Administrative greenhouse', how: 'Have 4 pot plants on the plan.' },
-    ferme3: { name: 'Closed, closed, closed', how: 'Pass through a closed counter three times in one route.' },
-    dejavu: { name: 'Déjà vu, déjà vu', how: 'Visit the same office a fifth time in one route.' },
+    a38: { name: 'A38, in triplicate', how: 'Get Form A38 to pay three times from one visitor, in the Loop.' },
+    jungle: { name: 'Administrative greenhouse', how: 'Have 4 pot plants: Pot plant at level 50.' },
+    ferme3: { name: 'Closed, closed, closed', how: 'Send a visitor through a closed counter three times, in the Loop.' },
+    dejavu: { name: 'Déjà vu, déjà vu', how: 'Send a visitor back through the same office, in the Loop.' },
     quotidien1: { name: 'Memo received', how: 'Hand in one daily memo.' },
     quotidien7: { name: 'Diligence', how: 'Hand in 7 daily memos.' },
     ministre: { name: 'Better than the Minister', how: 'Match or beat the Minister on a daily memo.' },
-    complet: { name: 'No vacancies', how: 'Fill 28 squares of the plan.' },
+    complet: { name: 'No vacancies', how: 'Have 28 rooms in the building.' },
     milliard: { name: 'First billion', how: 'Collect €1 billion in total.' },
   },
-
-  ticker: [
-    // 0: any rank, from the mundane to the cosmic
-    [
-      'Counter 2 is closed. Please enquire at Counter 2.',
-      'The ground-floor photocopier now produces originals only.',
-      'Reminder: forms completed in pencil must be rubbed out before submission.',
-      'The counter pen is on a chain. The chain is 11 cm long. The form is 30.',
-      'The waiting room is full. A queue has been opened for those wishing to wait.',
-      'Missing item: proof of address less than three months old, dated next year.',
-      'Ticket number 0 has been called. Its holder has been asked to come forward since 1998.',
-      'Lost property: one complete file. It will be destroyed as a precaution.',
-      'The box marked “Leave this box blank” must be duly completed.',
-      'Acknowledgement of your acknowledgement of receipt will follow by return of post.',
-      'The Opening Hours Office is open. Its opening hours are displayed inside.',
-      'A minute’s silence will be observed at Counter 4. It began on Tuesday.',
-      'Reception bids you welcome, subject to supporting documents.',
-      'Signatures must stay inside the box. The box is 2 mm wide and on the back.',
-      'The form to request a form is available on request, using the form.',
-      'Erratum: in the previous memo, for “erratum” read “erratum”.',
-      'The pot plant in Corridor B has been granted tenure.',
-      'Processing takes two months, renewable by mutual silence.',
-      'The ticket machine now issues tickets for the ticket machine.',
-      'Your file is taking its course. Nobody can say in which direction.',
-      'Statistic of the day: 100% of the visitors who left had previously come in.',
-      'The Lost Property Office is looking for its premises.',
-      'The office calendar stops at the 31st. The month does not. A memo is being drafted.',
-      'Estimated waiting time: stable. Unit of measurement: to be confirmed.',
-      'The oldest file in the building is a hundred years old. It still needs a photo.',
-      'Archives reports a file older than writing. It is filed under “Miscellaneous”.',
-      'A visitor claims to have seen the exit. A committee is examining the statement.',
-      'Time wasted here is not wasted: it is logged, stamped and sent to Archives.',
-      'Sunlight takes eight minutes to reach the counter. It did not take a ticket.',
-      'On the scale of the universe, your wait is negligible. On the scale of the counter, quite the reverse.',
-    ],
-    // 1: town hall annexe
-    [
-      'Monsieur le Maire sees visitors without an appointment, by appointment only.',
-      'The village fête has been postponed to an earlier date.',
-      'Building B has been temporary since 1974. Building A was never found.',
-      'The mairie’s stamp is away being serviced. Meanwhile, please blow on the ink.',
-      'Municipal council: the agenda will be voted on at the next meeting.',
-      'The toilet key may be collected at the counter, against photo ID and a deposit.',
-      'Census: the commune has 412 inhabitants and 9,000 files pending.',
-      'The noticeboard carries a notice forbidding notices.',
-      'The garde champêtre reports a visitor adrift near the photocopier since All Saints’ Day.',
-      'The secretary’s office closes at noon. It reopens at noon, the following day.',
-      'The mairie clock runs twenty minutes slow. For consistency, so do the staff.',
-    ],
-    // 2: sub-prefecture
-    [
-      'The sous-préfet is away on official business, in the office.',
-      'The pillars are listed. The listing file is stuck behind the pillar.',
-      'Permits, licences, registrations: one counter, separate queues, shared numbers.',
-      'The order setting the date of the order has been published.',
-      'The coffee machine takes one-franc coins, by dérogation.',
-      'Archives: files A to K are under L. The files under L are out of the office.',
-      'The north-wing ficus has applied for a transfer to the south wing, which gets the sun.',
-      'Visitor parking is reserved for staff. Staff parking is closed for works.',
-      'Phone line open from 10:00 to 10:15. It is engaged: it is listening to the speaking clock.',
-      'The prefecture has forwarded it. The sub-prefecture has forwarded it. Somebody must have it.',
-      'Your provisional receipt has been permanently extended, on a temporary basis.',
-    ],
-    // 3: ministry
-    [
-      'The lift is reserved for files. Visitors are asked to take Staircase F.',
-      'The Minister has decided: the question will be asked.',
-      'Interdepartmental meeting on the 4th floor. Agenda: why the 4th floor.',
-      'The Minister’s private office reminds you that it does not respond to reminders.',
-      'A circular repeals the circular that announced it.',
-      'The closed counter will reopen as soon as it has been officially opened.',
-      'Complaints has received a letter of thanks. It is under investigation.',
-      'Reshuffle: the floors have been renumbered. The stairs are staying put, as a precaution.',
-      'The report on delays will be delivered late, for the sake of accuracy.',
-      'The organisation chart now fits on a single page. The page is four metres long.',
-      'An acronym has lost its meaning. The department concerned carries on regardless.',
-    ],
-    // 4: European Union
-    [
-      'The regulation curve of the paperclip has been set. Straight paperclips remain tolerated until 2031.',
-      'The document is available in twenty-four languages. The twenty-fifth is the correct one.',
-      'Transposition under way: the directive on delays is late.',
-      'The interpreters report that administrative silence does not translate well.',
-      'The pneumatic tube links two buildings. They are not in the same time zone.',
-      'The committee has issued a favourable opinion on whether to issue an opinion.',
-      'Harmonisation: all counters now close together, though not at the same time.',
-      'The single form exists in twenty-seven national versions, every one of them unique.',
-      'The plenary session is moving to another city. The boxes will follow, then come back.',
-      'Standard adopted: the regulation queue is 14 metres long, visitors not included.',
-      'A compromise has been reached. Nobody recalls between what and what.',
-    ],
-    // 5: United Nations
-    [
-      'The resolution is adopted. Its implementation will be the subject of a resolution.',
-      'The agenda has been vetoed. The session will therefore discuss the veto.',
-      'Delegations are asked to speak one at a time, in alphabetical order, in six alphabets.',
-      'The Hall of Lost Footsteps reports a surplus of footsteps.',
-      'Exemption granted to all States, which makes it the rule. An exemption is under study.',
-      'This year’s annual report covers the years 1987 to 1992.',
-      'The delegate’s earpiece is translating what the delegate has just said. The delegate agrees.',
-      'A point of order has been raised on how points of order are raised.',
-      'Ceasefire agreed at Counter 3 between two queues.',
-      'The ghost in the corridor has applied for observer status.',
-      'The planet is asked to supply proof of address.',
-    ],
-    // 6: Galactic Administration
-    [
-      'Reminder: a request sent at the speed of light still arrives after closing time.',
-      'The Andromeda counter can be reached. Allow 2.5 million years for a reply, receipt not included.',
-      'Visitors with radial symmetry are asked to form a queue, not a circle.',
-      'ID photographs: please present only one face at a time.',
-      'The Office of Deadlines processed your request yesterday. You will be told the day before.',
-      'A black hole has opened in Archives. Files go in. This is compliant.',
-      'Form 38-Gamma: tick “carbon-based”, “other” or “don’t know”.',
-      'The duty comet will next collect the post in seventy-six years.',
-      'The asteroids in the lobby are listed. Please go round them with due respect.',
-      'Station time zone: all of them. Please be punctual.',
-      'The expansion of the universe lengthens the queue by a metre a second. Nobody is to blame.',
-    ],
-    // 7: Office of Creation
-    [
-      'Agenda: let there be light. Item deferred for lack of a quorum.',
-      'Time does not exist yet. Processing times are therefore being met.',
-      'The void has lodged an appeal. The file contains nothing, which is admissible.',
-      'Day one: creation of the form. Day two: creation of the missing box.',
-      'The fundamental constants have been set, subject to sign-off by Accounts.',
-      'Gravity is awaiting signature. Until then, please hold on to your files.',
-      'A deity is growing impatient at Counter 1, despite having eternity ahead, and behind.',
-      'Chance has asked to be seen. Without an appointment, naturally.',
-      'Draft universe: approved, provided it includes a counter.',
-      'Space will be delivered folded. Do not open before stamping.',
-      'Who stamped the first stamp? The file is in Archives, which do not exist yet.',
-    ],
-    // 8: universe no. 2 onwards
-    [
-      'New universe: please take a new ticket. Numbers from the previous universe are no longer valid.',
-      'The laws were repealed by the Big Bang. The forms came through unharmed.',
-      'Archives reports a file older than the universe. It has been returned to sender.',
-      'Planck’s constant has been revised. The old scale of fees stays on the wall, for reference.',
-      'A foreign law of physics applies in this building. Translation is in progress.',
-      'You are experiencing déjà vu. This is normal: it is provided for in the file.',
-      'The visitor at Counter 1 claims to have come before, 13.8 billion years ago. No receipt was kept.',
-      'Reminder: experience gained in a previous universe confers no seniority.',
-      'The ficus is the same one. Nobody knows how.',
-      'This universe matches the last, give or take a few constants. Complaints: apply to the next one.',
-      'The previous Big Bang has been closed with no further action. The next is already on the agenda.',
-      'End of the universe: date unchanged. Please bring this notice with you.',
-    ],
-  ],
 
   cracks: [
     'I want to see a manager!',

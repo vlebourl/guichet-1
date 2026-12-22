@@ -2,7 +2,6 @@ export type RoomId =
   | 'guichet' | 'attente' | 'photocopieuse' | 'identite' | 'a38' | 'cafe' | 'archives'
   | 'reclamations' | 'ferme' | 'tube' | 'commission' | 'derogation' | 'plante' | 'temps';
 /** Only used by the legacy copy in ContentStrings. No repeatable regulations in RunState. */
-export type UpgradeId = 'affluence' | 'cadence' | 'patience' | 'reglement' | 'couloir' | 'bareme' | 'caisse';
 export type LawId =
   | 'inertie' | 'fileunique' | 'mobilier' | 'article' | 'budget' | 'heuressup' | 'dejavu'
   | 'cautionnement' | 'botanique' | 'adjoint' | 'zele' | 'quatrieme' | 'jurisprudence' | 'plan';

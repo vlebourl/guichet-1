@@ -1,5 +1,5 @@
 /** Interfaces between modules. Each module has one owner; change this file only in agreement with the integrator. */
-import type { ConstantId, DecreeId, Derived, GameState, LawId, ProjectId, RoomId, RouteContext, RuleId, UpgradeId, VisitorId } from './core/types';
+import type { ConstantId, DecreeId, Derived, GameState, LawId, ProjectId, RoomId, RouteContext, RuleId, VisitorId } from './core/types';
 
 // ---------- src/render/board.ts : export function createBoard(canvas, host): Board ----------
 export interface BoardHost {
@@ -72,8 +72,6 @@ export interface ContentStrings {
   projects: Record<ProjectId, { name: string; effect: string; flavor: string }>;
   /** One sentence (90 characters at most) shown when a thing first appears: agents, equation, room.<id>, guichet2, projects, patience, inspector, minutes, reform, daily, pen, decrees. */
   reveals: Record<string, string>;
-  /** Obsolete (docs/SIMPLICITE.md): kept only until src/ui/panels/Rules.tsx stops reading it. */
-  upgrades: Record<UpgradeId, { name: string; effect: string; flavor: string }>;
   laws: Record<LawId, { name: string; effect: string; flavor: string }>;
   constants: Record<ConstantId, { name: string; effect: string; flavor: string }>;
   /** Name and one-sentence rule of each foreign physical law (universe 2+), by RuleId. */
@@ -82,8 +80,6 @@ export interface ContentStrings {
   visitors: Record<VisitorId, { name: string; flavor: string }>;
   chapters: { name: string; place: string; rule: string; intro: string; promoted: string }[];   // 7 entries
   achievements: Record<string, { name: string; how: string }>;                                  // ids of src/core/achievements.ts
-  /** Short notes shown in the ticker, some per chapter: index 0 = any chapter, 1..7 = chapters. */
-  ticker: string[][];
   /** Complaints shouted by a visitor who cracks. */
   cracks: string[];
   ending: string[];                                                                             // successive cards of the Big Bang
