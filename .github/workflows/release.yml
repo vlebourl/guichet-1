@@ -68,7 +68,7 @@ jobs:
           npx tauri build --target universal-apple-darwin --bundles app,dmg
           bundle=src-tauri/target/universal-apple-darwin/release/bundle
           app="$bundle/macos/Guichet 1.app"
-          lipo -verify_arch arm64 x86_64 "$app/Contents/MacOS/guichet-1"
+          lipo "$app/Contents/MacOS/guichet-1" -verify_arch arm64 x86_64
           codesign --verify --deep --strict "$app"
           mkdir release
           mv "$bundle"/dmg/*.dmg "release/Guichet-1-${RELEASE_TAG}-macos-universal.dmg"
