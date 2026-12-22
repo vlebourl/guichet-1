@@ -64,7 +64,7 @@ export const EN: ContentStrings = {
       flavor: 'It meets to set the date of its next meeting. It has never had a quorum.',
     },
     derogation: {
-      name: 'Dérogation', short: 'Dérog.',
+      name: 'Dérogation', short: 'Waiver',
       effect: 'Wipes the déjà vu: offices already visited count as brand new.',
       flavor: 'An exemption. Permits, exceptionally, what is exceptionally forbidden on a permanent basis.',
     },
