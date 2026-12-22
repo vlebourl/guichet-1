@@ -85,7 +85,7 @@ export function ReformForm() {
         <section class="box frame">
           <h3>{ui.loses}</h3><p>{bang ? ui.bigbangLoses : ui.reformLoses}</p>
           <h3>{ui.gains}</h3>
-          {bang ? <p>{ui.bigbangGains(num(quantaGain(s), l))}</p> : <><p class="big">{num(gain, l)} Cerfa</p><p>{ui.cerfaBonusNext(cerfaBonus(s.cerfaTotal), cerfaRise(s.cerfaTotal, gain))}</p></>}
+          {bang ? <p>{ui.bigbangGains(num(quantaGain(s), l))}</p> : <><p class="big">{num(gain, l)} Cerfa</p><p>{ui.cerfaBonusNext(cerfaBonus(s.cerfaTotal), cerfaRise(s.cerfaTotal, gain))}</p>{!s.stats.reforms && <p>{ui.bulkPerk}</p>}</>}
         </section>
         {asks && (
           <fieldset class="box frame">

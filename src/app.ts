@@ -148,14 +148,18 @@ export function openPanel(id: PanelId | null) {
 // ---------- purchases ----------
 export type Item = { kind: 'agent' } | { kind: 'service'; id: RoomId } | { kind: 'project'; id: ProjectId };
 /** How many at a time, once the first reform is behind. */
-export type Bulk = 1 | 10 | 'max';
+export type Bulk = 1 | 10 | 100 | 'max';
 export const bulk = signal<Bulk>(1);
 export interface Quote { count: number; cost: number }
 const priceOf = (x: Item, n: number) => (x.kind === 'agent' ? E.agentCost(state, n) : x.kind === 'service' ? E.serviceCost(state, x.id, n) : E.projectCost(state, x.id));
 /** What the button sells right now. « Max » falls back on one when nothing is affordable. */
 export function quote(x: Item): Quote {
-  const n = x.kind === 'project' ? 1 : bulk.value;
-  if (n !== 'max') return { count: n, cost: priceOf(x, n) };
+  // A novelty is discovered one at a time, whatever the quantity chosen for the rest.
+  const n = x.kind === 'project' || (x.kind === 'service' && x.id === arrival.value) ? 1 : bulk.value;
+  if (n !== 'max') {
+    const have = x.kind === 'agent' ? state.run.agents : x.kind === 'service' ? state.run.levels[x.id] : 0, count = Math.max(1, Math.min(n, E.MAX_LEVEL - have));
+    return { count, cost: priceOf(x, count) };
+  }
   const can = (k: number) => priceOf(x, k) <= state.run.money;
   let low = 1, high = 2;
   while (can(high)) { low = high; high *= 2; }
@@ -264,7 +268,7 @@ export function openForm() {
 export function reform(decrees: DecreeId[] | null, promote: boolean): boolean {
   const last = shot(), kind = E.reform(state, decrees, promote);
   if (!kind) return false;
-  panel.value = null; draft.value = null; news.value = null; arrival.value = null;
+  panel.value = null; draft.value = null; news.value = null; arrival.value = null; bulk.value = 1;
   touch();
   audio?.setChapter(state.chapter);
   sfx(kind);

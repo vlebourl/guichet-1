@@ -8,7 +8,7 @@ import type { RoomId } from '../core/types';
 import { cerfaRise } from './panels/Reform';
 import { RoomIcon } from './RoomIcon';
 
-const BULKS: Bulk[] = [1, 10, 'max'];
+const BULKS: Bulk[] = [1, 10, 100, 'max'];
 
 // ---------- what a purchase brings ----------
 let stamp = '';
@@ -47,8 +47,10 @@ function stock(): Item[] {
   return [...(seen('agents') ? [{ kind: 'agent' } as const] : []), ...visibleServices(s).filter((id) => id !== arrival.value).map((id) => ({ kind: 'service', id }) as const)];
 }
 const crowded = () => stock().length > LINES;
+/** Buying by the dozen: a perk of the first reform. */
+const manyAtOnce = () => game().stats.reforms > 0;
 /** Time to give the list more room. */
-export const grown = () => stock().length >= LINES;
+export const grown = () => stock().length >= LINES || manyAtOnce();
 /** One place, always the same, for whatever is new: a service just discovered, a project, or what comes next. */
 function slot(): { item: Item } | { next: Upcoming } | null {
   const id = arrival.value, project = projectNow();
@@ -83,9 +85,9 @@ function Order({ item, onUse }: { item: Item; onUse: (go: () => void) => void })
   return (
     <Line id={item.kind === 'agent' ? 'agents' : item.kind === 'service' ? `room.${item.id}` : `project.${item.id}`} kind={item.kind}
       name={item.kind === 'agent' ? (crowded() ? ui.agent : ui.hire) : item.kind === 'service' ? all.rooms[item.id].name : all.projects[item.id].name}
-      level={item.kind === 'project' ? undefined : `${level ? `${item.kind === 'agent' ? '×' : crowded() ? '' : `${ui.level}\u00a0`}${level}` : ''}${count > 1 ? ` +${count}` : ''}`.trim() || undefined}
+      level={item.kind === 'project' ? undefined : `${level ? `${item.kind === 'agent' ? '×' : crowded() ? '' : `${ui.level}\u00a0`}${level}` : ''}${count > 1 && !crowded() ? ` +${count}` : ''}`.trim() || undefined}
       icon={item.kind === 'service' ? <RoomIcon id={item.id} /> : item.kind === 'agent' ? <AgentIcon /> : undefined}
-      what={brings(item, count)} price={money(cost)} part={s.run.money / cost} wait={wait} ready={ready}
+      what={brings(item, count)} price={money(cost)} part={s.run.money / cost} wait={wait ?? (count > 1 && crowded() ? `+${count}` : undefined)} ready={ready}
       onUse={() => onUse(() => buy(item))} />
   );
 }
@@ -117,9 +119,9 @@ function Soon({ next }: { next: Upcoming }) {
 const CALM_MS = 600;
 const nameOf = (x: Item) => (x.kind === 'agent' ? x.kind : `${x.kind}.${x.id}`);
 export function List() {
-  const ui = t(), s = game(), items = stock(), tight = items.length > LINES, first = slot(), reform = seen('reform') && canReform(s);
+  const ui = t(), s = game(), items = stock(), tight = items.length > LINES, first = slot(), many = manyAtOnce(), reform = seen('reform') && canReform(s);
   // Whatever slides under the finger must not be bought by accident.
-  const last = useRef({ key: '', at: 0 }), key = [reform, tight, first && 'item' in first ? nameOf(first.item) : '', ...items.map(nameOf)].join();
+  const last = useRef({ key: '', at: 0 }), key = [many, reform, tight, first && 'item' in first ? nameOf(first.item) : '', ...items.map(nameOf)].join();
   if (last.current.key !== key) last.current = { key, at: last.current.key ? performance.now() : 0 };
   // A reform to sign, or a new game: both begin at the top of the list.
   useEffect(() => { document.querySelector('.orders')?.scrollTo(0, 0); }, [reform, s.stats.reforms]);
@@ -129,7 +131,7 @@ export function List() {
     <>
       {reform && <ul class={`lines slot${tight ? ' tall' : ''}`}><ReformLine onUse={guarded} /></ul>}
       {tight && news}
-      {s.stats.reforms > 0 && (
+      {many && (
         <div class="bulk" role="group" aria-label={ui.bulk}>
           {BULKS.map((n) => <button type="button" key={n} aria-pressed={bulk.value === n} onClick={() => { bulk.value = n; }}>{n === 'max' ? ui.max : `×${n}`}</button>)}
         </div>
